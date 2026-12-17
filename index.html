@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guía visual de los procesos funcionales de Smart Online en SmartGo.">
+  <meta name="theme-color" content="#8b171e">
+  <title>Flujo Funcional Smart Online en SmartGo</title>
+  <style>
+    :root{--vino:#8b171e;--vino-osc:#591016;--rojo:#c12831;--azul:#204b78;--azul-suave:#eaf2fb;--verde:#0a7d47;--ambar:#ae6a00;--fondo:#f6f7f9;--texto:#182235;--muted:#667085;--borde:#dbe1ea;--blanco:#fff}
+    *{box-sizing:border-box} body{margin:0;background:var(--fondo);font-family:Segoe UI,Arial,sans-serif;color:var(--texto)}
+    header{color:#fff;background:linear-gradient(120deg,var(--vino-osc),var(--vino));padding:38px max(24px,calc((100% - 1240px)/2));box-shadow:0 4px 14px #3d0b1026}
+    header p{margin:8px 0 0;color:#ffe9ea;font-size:16px;max-width:850px}h1{margin:0;font-size:clamp(28px,4vw,42px)}
+    main{max-width:1240px;margin:28px auto 54px;padding:0 20px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.metric{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:16px 18px}.metric b{display:block;font-size:25px;color:var(--vino)}.metric span{font-size:13px;color:var(--muted)}
+    .view-switch{display:flex;gap:8px;margin:0 0 12px}.view-switch button{border:1px solid var(--borde);background:#fff;color:var(--texto);border-radius:9px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.view-switch button.active{color:#fff;background:var(--vino);border-color:var(--vino)}.view{display:block}.view.hidden{display:none}.process-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:15px;margin-bottom:18px}.process-control strong{font-size:14px;color:var(--vino)}.process-control select{border:1px solid var(--borde);border-radius:9px;padding:10px 12px;background:#fff;color:var(--texto);font:inherit;min-width:290px}.process-help{font-size:13px;color:var(--muted)}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:15px;background:#fff;border:1px solid var(--borde);border-radius:14px;margin-bottom:20px}.toolbar label{font-weight:700;font-size:14px}.toolbar select,.toolbar input{border:1px solid var(--borde);border-radius:9px;padding:10px 12px;background:#fff;color:var(--texto);font:inherit}.toolbar input{min-width:260px;flex:1}
+    .diagram{margin:0 0 22px;background:#fff;border:1px solid var(--borde);border-radius:16px;padding:22px}.diagram h2{margin:0;font-size:20px}.diagram>p{margin:6px 0 20px;color:var(--muted);font-size:14px}.diagram-grid{display:grid;grid-template-columns:1.35fr 32px 1.1fr 32px 1.1fr 32px 1.15fr;align-items:center;gap:0}.diagram-group{min-height:184px;padding:14px;border:1px solid var(--borde);border-radius:12px;background:#fbfcfe}.diagram-group h3{margin:0 0 10px;font-size:14px;color:var(--vino)}.diagram-node{width:100%;border:0;border-left:3px solid var(--azul);background:#edf4fc;color:var(--texto);border-radius:5px;padding:9px 10px;margin:7px 0;text-align:left;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.diagram-node:hover{outline:2px solid #9c343966}.diagram-node.validation{border-color:var(--ambar);background:#fff6e8}.diagram-node.inject{border-color:var(--vino);background:#fcecee}.diagram-node.return{border-color:var(--verde);background:#eaf7f0}.diagram-arrow{text-align:center;color:var(--vino);font-size:26px;font-weight:700}.diagram-note{margin-top:12px;border-top:1px dashed var(--borde);padding-top:12px;font-size:13px;color:var(--muted)}.diagram-note b{color:var(--texto)}
+    .flowchart{margin:0 0 22px;background:#fff;border:1px solid var(--borde);border-radius:16px;padding:22px}.flowchart h2{margin:0;font-size:20px}.flowchart>p{margin:6px 0 16px;color:var(--muted);font-size:14px}.flowchart-canvas{display:none}.flowchart svg{display:none}.flowchart .legacy-flow{display:none}.process-maps{display:grid;gap:18px}.process-map{border:1px solid var(--borde);border-radius:14px;overflow:hidden;background:#fbfcfe}.process-map-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:16px 18px;background:linear-gradient(120deg,#f8e9ea,#fff)}.process-map h3{margin:0;color:var(--vino);font-size:18px}.process-map p{margin:5px 0 0;color:var(--muted);font-size:13px}.process-map-count{white-space:nowrap;background:#fff;border:1px solid #ecc7ca;color:var(--vino);border-radius:999px;padding:6px 9px;font-size:12px;font-weight:800}.process-lane{padding:18px;border-top:1px solid var(--borde)}.lane-caption{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--azul);text-transform:uppercase;margin-bottom:10px}.diagram-flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.flow-node{position:relative;min-width:155px;max-width:205px;flex:1;border:1px solid #c9d7e8;border-left:4px solid var(--azul);border-radius:9px;background:#fff;padding:11px 12px;text-align:left;color:var(--texto);font:inherit;cursor:pointer}.flow-node:hover{outline:2px solid #9c343966}.flow-node .node-number{display:block;color:var(--vino);font-size:11px;font-weight:800;margin-bottom:4px}.flow-node strong{display:block;font-size:13px;line-height:1.25}.flow-node span:last-child{display:block;color:var(--muted);font-size:11px;margin-top:5px}.flow-node.validacion{border-left-color:var(--ambar);background:#fffaf1}.flow-node.inyeccion{border-left-color:var(--vino);background:#fff8f8}.flow-node.update{border-left-color:var(--verde);background:#f4fcf7}.flow-node.manual{border-left-color:#a76500;background:#fff9ed}.flow-arrow{align-self:center;color:var(--vino);font-size:21px;font-weight:800}.manual-lane{margin-top:12px;padding-top:12px;border-top:1px dashed #e4c787}.manual-lane .lane-caption{color:#a76500}@media(max-width:700px){.process-control select{min-width:100%}.process-map-head{display:block}.process-map-count{display:inline-block;margin-top:10px}.flow-node{min-width:100%}.flow-arrow{width:100%;text-align:center;transform:rotate(90deg)}}
+    .layout{display:grid;grid-template-columns:minmax(330px,1fr) minmax(430px,1.4fr);gap:22px}.list{position:relative;padding-left:34px}.list:before{content:"";position:absolute;left:14px;top:20px;bottom:22px;width:2px;background:#d6dee8}.step{position:relative;background:#fff;border:1px solid var(--borde);border-radius:14px;margin-bottom:12px;padding:16px 18px;cursor:pointer;transition:.18s box-shadow,.18s border-color}.step:hover,.step.active{border-color:#9c3439;box-shadow:0 8px 22px #15274812}.step:before{content:attr(data-step);position:absolute;left:-34px;top:20px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--vino);color:#fff;font-size:12px;font-weight:800;border:3px solid var(--fondo)}.step-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.step h3{margin:0;font-size:16px}.step p{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.4}.tag{white-space:nowrap;font-size:11px;font-weight:800;border-radius:999px;padding:5px 8px;background:var(--azul-suave);color:var(--azul)}.tag.inyeccion{background:#fce7e8;color:var(--vino)}.tag.validacion{background:#fff4de;color:var(--ambar)}.tag.update{background:#e7f7ef;color:var(--verde)}
+    .detail{position:sticky;top:20px;align-self:start;background:#fff;border:1px solid var(--borde);border-radius:16px;overflow:hidden}.detail-head{padding:22px;background:linear-gradient(120deg,#f9e8e9,#fff)}.detail-head small{display:block;color:var(--vino);font-weight:800;letter-spacing:.06em;text-transform:uppercase}.detail-head h2{margin:7px 0 0;font-size:23px}.detail-body{padding:22px}.detail h4{font-size:13px;color:var(--vino);letter-spacing:.04em;text-transform:uppercase;margin:21px 0 8px}.detail h4:first-child{margin-top:0}.detail p,.detail li{line-height:1.55;font-size:14px}.detail ul{padding-left:20px;margin:8px 0}.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.info{background:#f8fafc;padding:10px;border-left:3px solid var(--azul);border-radius:5px}.info b,.info span{display:block}.info b{font-size:11px;color:var(--muted);text-transform:uppercase}.info span{font-size:14px;font-weight:700;margin-top:3px}.field-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}.field-table th{background:var(--vino);color:#fff;text-align:left;padding:8px}.field-table td{padding:8px;border-bottom:1px solid var(--borde);vertical-align:top}.empty{padding:48px 20px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--borde);border-radius:14px}
+    footer{max-width:1240px;margin:0 auto 35px;padding:0 20px;color:var(--muted);font-size:13px}@media(max-width:900px){.layout{grid-template-columns:1fr}.detail{position:static}.summary{grid-template-columns:repeat(2,1fr)}.diagram-grid{grid-template-columns:1fr;gap:6px}.diagram-arrow{transform:rotate(90deg);height:25px}.diagram-group{min-height:auto}}@media(max-width:520px){.summary{grid-template-columns:1fr}.toolbar input{min-width:100%}.info-grid{grid-template-columns:1fr}header{padding:28px 20px}}
+    /* Diagramas BPMN / estilo Bizagi */
+    .process-maps{display:grid;gap:22px}.bpmn-diagram{background:#fff;border:1px solid #cdd8e7;border-radius:14px;overflow:hidden;box-shadow:0 8px 22px #20314a0a}.bpmn-diagram-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:17px 18px;background:linear-gradient(120deg,#f9ecee,#fff)}.bpmn-diagram-head h3{margin:0;color:var(--vino);font-size:18px}.bpmn-diagram-head p{margin:5px 0 0;color:var(--muted);font-size:13px}.bpmn-diagram-count{white-space:nowrap;border:1px solid #e8bec2;background:#fff;color:var(--vino);font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px}.bpmn-canvas{padding:18px;overflow-x:auto;background:#fbfdff}.bpmn-canvas svg{display:block!important;min-width:1080px;width:100%;height:auto;font-family:Segoe UI,Arial,sans-serif}.bpmn-canvas .lane-main{fill:#f9fbfe;stroke:#bdcbdd;stroke-width:1.2}.bpmn-canvas .lane-side{fill:#eaf0f7;stroke:#bdcbdd;stroke-width:1.2}.bpmn-canvas .lane-title{fill:#244e79;font-size:14px;font-weight:800;letter-spacing:.08em}.bpmn-canvas .flow-line{stroke:#60738b;stroke-width:2;fill:none}.bpmn-canvas .flow-task{fill:#fff;stroke:#2d5b91;stroke-width:1.7}.bpmn-canvas .flow-injection{fill:#fff7f7;stroke:#9c1c25;stroke-width:2}.bpmn-canvas .flow-update{fill:#f2fbf6;stroke:#0a7d47;stroke-width:2}.bpmn-canvas .flow-transform{fill:#f7f3ff;stroke:#7750a6;stroke-width:2}.bpmn-canvas .flow-manual{fill:#fff8ed;stroke:#b26d00;stroke-width:2}.bpmn-canvas .flow-gateway{fill:#fffaf2;stroke:#b26d00;stroke-width:2}.bpmn-canvas .event-start{fill:#fff;stroke:#2d5b91;stroke-width:3}.bpmn-canvas .event-end{fill:#fff;stroke:#0a7d47;stroke-width:5}.bpmn-canvas .task-number{font-size:12px;font-weight:800;fill:#8b171e}.bpmn-canvas .task-title{font-size:15px;font-weight:800;fill:#182235}.bpmn-canvas .task-subtitle{font-size:12px;fill:#667085}.bpmn-canvas .event-label{font-size:12px;font-weight:800;fill:#42526b}.bpmn-canvas .clickable{cursor:pointer}.bpmn-canvas .clickable:hover rect,.bpmn-canvas .clickable:hover polygon{filter:drop-shadow(0 3px 5px #263b5a33)}.bpmn-legend{display:flex;flex-wrap:wrap;gap:10px;padding:0 18px 16px;color:#59687d;font-size:12px}.bpmn-legend span{display:flex;align-items:center;gap:6px}.legend-shape{display:inline-block;width:15px;height:15px;border:2px solid #2d5b91;border-radius:4px;background:#fff}.legend-gateway{transform:rotate(45deg);width:12px;height:12px;border-color:#b26d00;border-radius:0}.legend-event{border-radius:50%;border-color:#0a7d47}.legend-manual{border-color:#b26d00;background:#fff8ed}@media(max-width:700px){.bpmn-diagram-head{display:block}.bpmn-diagram-count{display:inline-block;margin-top:10px}.bpmn-canvas{padding:10px}}
+    .bpmn-diagram{background:linear-gradient(145deg,#fff,#f7faff)}.bpmn-diagram-head{border-bottom:1px solid #dce4ef}.bpmn-diagram-head>div{min-width:0}.bpmn-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}.bpmn-actions button{border:1px solid #cbd7e7;background:#fff;color:#244e79;border-radius:7px;padding:6px 9px;font:700 12px Segoe UI,Arial,sans-serif;cursor:pointer}.bpmn-actions button:hover{border-color:#8b171e;color:#8b171e;background:#fff7f7}.zoom-value{min-width:42px;text-align:center;color:#667085;font-size:12px;font-weight:800}.bpmn-canvas{max-height:720px;overflow:auto;padding:24px;background:radial-gradient(circle at 50% 0,#fff 0,#f7faff 72%)}.bpmn-canvas svg{min-width:1000px;transform-origin:top left;transition:zoom .18s ease}.bpmn-canvas .lane-main:nth-of-type(4n+1){fill:#f4f8fd}.bpmn-canvas .lane-side{fill:#dce8f5}.bpmn-canvas .task-title{font-size:17px}.bpmn-canvas .task-number{font-size:13px}.bpmn-canvas .task-subtitle{font-size:13px}.bpmn-canvas .clickable:focus{outline:none}.bpmn-canvas .clickable:hover rect,.bpmn-canvas .clickable:hover polygon{stroke-width:3.2}.bpmn-node-detail{display:none;margin:0 18px 18px;border:1px solid #c9d9ed;border-left:5px solid #8b171e;border-radius:10px;background:#fff;box-shadow:0 8px 18px #233e5f12}.bpmn-node-detail.open{display:block;animation:detailIn .18s ease}.bpmn-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:15px 16px 10px;background:#fbf4f5}.bpmn-detail-head small{display:block;color:#8b171e;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.bpmn-detail-head h4{margin:4px 0 0;font-size:17px}.bpmn-detail-close{border:0;background:transparent;font-size:21px;color:#667085;cursor:pointer;line-height:1}.bpmn-detail-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px 16px}.bpmn-detail-block{border:1px solid #e0e7f0;border-radius:8px;padding:10px;background:#fff}.bpmn-detail-block.full{grid-column:1/-1}.bpmn-detail-block b{display:block;font-size:11px;color:#637084;text-transform:uppercase;margin-bottom:4px}.bpmn-detail-block p,.bpmn-detail-block ul{font-size:13px;line-height:1.45;margin:0}.bpmn-detail-block ul{padding-left:18px}.bpmn-legend{border-top:1px solid #e5ebf3;padding-top:12px}@keyframes detailIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}@media(max-width:700px){.bpmn-actions{justify-content:flex-start;margin-top:10px}.bpmn-canvas{max-height:590px;padding:12px}.bpmn-detail-body{grid-template-columns:1fr}.bpmn-detail-block.full{grid-column:auto}}
+    .bpmn-workspace{display:grid;grid-template-columns:minmax(620px,1fr) 340px;align-items:start;background:#f8fbff}.bpmn-workspace .bpmn-canvas{margin:0;border-right:1px solid #d9e3f0}.bpmn-workspace .bpmn-node-detail{display:block;position:sticky;top:12px;margin:18px 16px;border-left-color:#244e79;background:#fff}.bpmn-workspace .bpmn-node-detail:not(.open){display:block}.bpmn-detail-empty{display:grid;min-height:260px;place-content:center;text-align:center;gap:10px;color:#667085;padding:24px}.bpmn-detail-empty .detail-icon{font-size:34px;color:#8b171e}.bpmn-canvas .lane-main.manual-lane{fill:#fff8ed;stroke:#d8a24b}.bpmn-canvas .lane-side.manual-lane{fill:#fff0d9;stroke:#d8a24b}.bpmn-canvas .lane-subtitle{fill:#a66400;font-size:10px;font-weight:800;letter-spacing:.06em}.bpmn-canvas .manual-lane + .lane-side{fill:#fff0d9}.bpmn-canvas .clickable{pointer-events:all}.bpmn-canvas .clickable rect,.bpmn-canvas .clickable polygon,.bpmn-canvas .clickable text,.bpmn-canvas .clickable tspan{cursor:pointer}@media(max-width:1050px){.bpmn-workspace{grid-template-columns:1fr}.bpmn-workspace .bpmn-canvas{border-right:0;border-bottom:1px solid #d9e3f0}.bpmn-workspace .bpmn-node-detail{position:static;margin:14px}.bpmn-detail-empty{min-height:140px}} 
+    .diagram-toggle{border:1px solid #8b171e;background:#fff;color:#8b171e;border-radius:8px;padding:7px 11px;font:800 12px Segoe UI,Arial,sans-serif;cursor:pointer}.diagram-toggle:hover{background:#8b171e;color:#fff}.bpmn-diagram.collapsed .bpmn-workspace,.bpmn-diagram.collapsed .bpmn-legend{display:none}.bpmn-diagram.collapsed .bpmn-diagram-head{cursor:pointer}.bpmn-diagram.collapsed .bpmn-diagram-head:after{content:'Haz clic en Desplegar diagrama para ver el flujo BPMN completo.';display:block;width:100%;padding-top:8px;color:#667085;font-size:12px}.bpmn-diagram.collapsed .bpmn-diagram-head{flex-wrap:wrap}.bpmn-diagram.collapsed{box-shadow:none}.bpmn-diagram.expanded{box-shadow:0 10px 26px #233e5f14}
+    .process-step-group{margin:0 0 22px}.process-step-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;padding:13px 15px;border:1px solid #d6e0ee;border-left:5px solid #8b171e;border-radius:10px;background:linear-gradient(90deg,#fff7f7,#fff)}.process-step-heading h3{margin:0;color:#8b171e;font-size:16px}.process-step-heading span{font-size:12px;color:#667085;font-weight:700}.process-step-group .list{padding-left:34px}.bpmn-diagram.collapsed .bpmn-actions [data-bpmn-action]{display:none}.bpmn-diagram.collapsed .bpmn-diagram-head{transition:background .18s ease}.bpmn-diagram.collapsed .bpmn-diagram-head:hover{background:#fff3f4}
+    .bpmn-diagram.collapsed .bpmn-diagram-head:after{display:none}.bpmn-diagram.collapsed .process-help{width:100%;margin-top:5px;color:#667085;font-size:12px}
+    /* Ajustes finales de interaccion y legibilidad BPMN. */
+    .bpmn-workspace{grid-template-columns:1fr}
+    .bpmn-workspace.has-detail{grid-template-columns:minmax(620px,1fr) 340px}
+    .bpmn-workspace .bpmn-node-detail:not(.open){display:none}
+    .bpmn-canvas .lane-subtitle{display:none}
+    .process-step-group.collapsed .process-step-list{display:none}
+    .process-step-group.collapsed .process-step-heading{cursor:pointer;margin-bottom:0}
+    .process-step-heading{cursor:pointer}
+    .process-step-heading:hover{background:#fff5f5}
+    .process-step-heading:focus{outline:3px solid #cfe1ff;outline-offset:2px}
+    .step-group-help{margin-left:auto;color:#667085;font-size:12px;font-weight:700}
+    .process-step-list{position:relative;padding:14px 0 0 34px}
+    .process-step-list:before{content:'';position:absolute;left:12px;top:14px;bottom:14px;width:2px;background:#dce5f1}
+    .step.active{border:2px solid #a61922;border-left-width:6px;background:linear-gradient(100deg,#fff1f2 0%,#fff 62%);box-shadow:0 10px 24px #8b171e2b;transform:translateX(3px)}
+    .step.active h3{color:#8b171e}
+    .detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+    .view-diagram-button{flex:0 0 auto;border:1px solid #8b171e;background:#fff;color:#8b171e;border-radius:9px;padding:9px 12px;font:800 12px Segoe UI,Arial,sans-serif;cursor:pointer;transition:.18s ease}
+    .view-diagram-button:hover{background:#8b171e;color:#fff;box-shadow:0 6px 14px #8b171e33}
+    .bpmn-diagram.expanded .bpmn-workspace{animation:flowReveal .32s ease-out both}
+    .bpmn-diagram.expanded .bpmn-legend{animation:flowReveal .42s ease-out both}
+    @keyframes flowReveal{from{opacity:0;transform:translateY(-10px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(max-width:1050px){.bpmn-workspace.has-detail{grid-template-columns:1fr}.bpmn-workspace.has-detail .bpmn-node-detail{position:static;margin:14px}}
+    @media(max-width:560px){.detail-head{display:block}.view-diagram-button{margin-top:12px}}
+  </style>
+</head>
+<body>
+  <header><h1>Flujo Funcional Administración Proceso Smart Online en SmartGo</h1></header>
+  <main>
+    <nav class="view-switch" aria-label="Cambiar vista"><button id="btnPasos" class="active" type="button">Vista de pasos</button><button id="btnDiagrama" type="button">Vista de diagrama de flujo</button></nav>
+    <section class="process-control" aria-label="Selector de procesos"><strong>Proceso a visualizar</strong><select id="proceso"><option value="todos">Todos los procesos</option><option value="persona">Actualización persona general</option><option value="admisiones">Actualización admisiones</option><option value="contratos">Actualización contratos</option><option value="cofae">Proceso COFAE</option><option value="sac">Proceso SAC</option><option value="comercial">Proceso Comercial</option><option value="academico">Proceso Académico</option><option value="factura-cartera">Proceso Facturación y Cartera</option><option value="juridico">Proceso Jurídico</option></select><span class="process-help">Selecciona un proceso o consolida los procesos en una sola vista.</span></section>
+    <section id="vistaDiagrama" class="flowchart view hidden" aria-label="Diagrama de flujo funcional de Smart Online">
+      <h2>Diagrama de flujo funcional</h2>
+      <p>El diagrama se actualiza con el proceso seleccionado. Puedes revisar cada proceso por separado o consolidarlos en una sola vista.</p>
+      <div id="diagramasProcesos" class="process-maps" aria-live="polite"></div>
+      <div class="flowchart-canvas">
+        <svg class="legacy-flow" viewBox="0 0 1020 1440" role="img" aria-label="Diagrama de flujo de creación de estudiante y titular MDUU">
+          <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#6a7688"/></marker></defs>
+          <rect class="start" x="390" y="20" width="240" height="48" rx="24"/><text class="white" x="510" y="50" text-anchor="middle">INICIO · Creación MDUU</text>
+          <path class="line" d="M510 68V100"/>
+          <rect class="box" x="340" y="105" width="340" height="72" rx="10"/><text class="label" x="510" y="135" text-anchor="middle">1. Consultar Schoolpack · TWebEnr</text><text class="small" x="510" y="156" text-anchor="middle">Contrato, documento, nombres y apellidos</text>
+          <path class="line" d="M510 177V209"/>
+          <rect class="box" x="105" y="214" width="300" height="68" rx="10"/><text class="label" x="255" y="242" text-anchor="middle">2. Consultar Banner · TZRCONS</text><text class="small" x="255" y="263" text-anchor="middle">TZRCONS_NUM_CONTRATO</text>
+          <rect class="box" x="615" y="214" width="300" height="68" rx="10"/><text class="label" x="765" y="242" text-anchor="middle">3. Consultar Banner · SPBPERS</text><text class="small" x="765" y="263" text-anchor="middle">SPBPERS_SSN</text>
+          <path class="line" d="M510 209H255V214M510 209H765V214M255 282V320H510M765 282V320H510"/>
+          <polygon class="check" points="510,320 620,385 510,450 400,385"/><text class="label" x="510" y="379" text-anchor="middle">4. ¿Contrato existe</text><text class="label" x="510" y="398" text-anchor="middle">en Banner?</text>
+          <text class="yesno" x="625" y="366">SÍ</text><path class="line" d="M620 385H785V470"/><rect class="check" x="675" y="475" width="220" height="58" rx="10"/><text class="label" x="785" y="500" text-anchor="middle">Revisión manual</text><text class="small" x="785" y="519" text-anchor="middle">Contrato ya creado</text>
+          <text class="yesno" x="486" y="467">NO</text><path class="line" d="M510 450V490"/>
+          <polygon class="check" points="510,490 620,555 510,620 400,555"/><text class="label" x="510" y="549" text-anchor="middle">5. ¿Persona existe</text><text class="label" x="510" y="568" text-anchor="middle">en Banner?</text>
+          <text class="yesno" x="625" y="536">SÍ</text><path class="line" d="M620 555H785V640"/><rect class="check" x="675" y="645" width="220" height="58" rx="10"/><text class="label" x="785" y="670" text-anchor="middle">Revisión manual</text><text class="small" x="785" y="689" text-anchor="middle">Validar otro contrato</text>
+          <text class="yesno" x="486" y="637">NO</text><path class="line" d="M510 620V652"/>
+          <rect class="box" x="340" y="657" width="340" height="68" rx="10"/><text class="label" x="510" y="684" text-anchor="middle">6–7. Consultar y cruzar Credyty</text><text class="small" x="510" y="705" text-anchor="middle">Contrato Schoolpack = Contrato Credyty → Oportunidad</text>
+          <path class="line" d="M510 725V757"/>
+          <rect class="box" x="340" y="762" width="340" height="68" rx="10"/><text class="label" x="510" y="789" text-anchor="middle">8–9. Consultar y cruzar Salesforce</text><text class="small" x="510" y="810" text-anchor="middle">Oportunidad → datos demográficos y de contacto</text>
+          <path class="line" d="M510 830V862"/>
+          <rect class="load" x="340" y="867" width="340" height="68" rx="10"/><text class="label" x="510" y="894" text-anchor="middle">10. Consolidar en Data Hub</text><text class="small" x="510" y="915" text-anchor="middle">Mapear estructura y marcador IZTZTER</text>
+          <path class="line" d="M510 935V967"/>
+          <polygon class="check" points="510,967 620,1032 510,1097 400,1032"/><text class="label" x="510" y="1026" text-anchor="middle">¿Marcador IZTZTER</text><text class="label" x="510" y="1045" text-anchor="middle">está en NULL?</text>
+          <text class="yesno" x="486" y="1114">SÍ</text><path class="line" d="M510 1097V1129"/>
+          <text class="yesno" x="625" y="1013">NO</text><path class="line" d="M620 1032H785V1118"/><rect class="return-box" x="675" y="1123" width="220" height="58" rx="10"/><text class="label" x="785" y="1148" text-anchor="middle">Omitir registro</text><text class="small" x="785" y="1167" text-anchor="middle">Ya fue insertado</text>
+          <rect class="load" x="340" y="1134" width="340" height="62" rx="10"/><text class="label" x="510" y="1161" text-anchor="middle">11. Inyectar IZTZTER en Banner</text><text class="small" x="510" y="1181" text-anchor="middle">Validar fecha, nombres y apellidos</text>
+          <path class="line" d="M510 1196V1228"/>
+          <rect class="load" x="340" y="1233" width="340" height="60" rx="10"/><text class="label" x="510" y="1260" text-anchor="middle">12. Ejecutar automatización MDUU</text><text class="small" x="510" y="1280" text-anchor="middle">Generar PIDM e ID Banner</text>
+          <path class="line" d="M510 1293V1325"/>
+          <rect class="return-box" x="340" y="1330" width="340" height="60" rx="10"/><text class="label" x="510" y="1357" text-anchor="middle">13. Retornar y validar resultado</text><text class="small" x="510" y="1377" text-anchor="middle">Actualizar Data Hub y validar en SPAIDEN</text>
+          <path class="line" d="M510 1390V1410"/>
+          <rect class="finish" x="390" y="1412" width="240" height="36" rx="18"/><text class="white" x="510" y="1435" text-anchor="middle">FIN · Registro creado</text>
+        </svg>
+        <svg class="legacy-flow" viewBox="0 0 1200 930" role="img" aria-label="Diagrama BPMN anterior de creación de estudiante y titular MDUU">
+          <defs><marker id="arrow-bpmn" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#637084"/></marker></defs>
+          <rect x="20" y="20" width="1160" height="865" rx="8" fill="#fff" stroke="#91a0b5" stroke-width="2"/>
+          <rect class="lane" x="110" y="20" width="1070" height="320"/><rect class="lane" x="110" y="340" width="1070" height="190"/><rect class="lane" x="110" y="530" width="1070" height="355"/>
+          <rect class="lane-title" x="20" y="20" width="90" height="320"/><rect class="lane-title" x="20" y="340" width="90" height="190"/><rect class="lane-title" x="20" y="530" width="90" height="355"/>
+          <text class="bpmn-label" x="65" y="175" text-anchor="middle" transform="rotate(-90 65 175)">ANALÍTICA / DATA HUB</text>
+          <text class="bpmn-label" x="65" y="435" text-anchor="middle" transform="rotate(-90 65 435)">REVISIÓN MANUAL</text>
+          <text class="bpmn-label" x="65" y="708" text-anchor="middle" transform="rotate(-90 65 708)">BANNER / MDUU</text>
+          <circle class="event" cx="155" cy="120" r="22"/><text class="bpmn-small" x="155" y="158" text-anchor="middle">Inicio</text>
+          <path d="M177 120H215" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn)"/>
+          <rect class="task" x="220" y="85" width="190" height="70" rx="9"/><text class="bpmn-label" x="315" y="112" text-anchor="middle">Consultar Schoolpack</text><text class="bpmn-small" x="315" y="133" text-anchor="middle">TWebEnr</text>
+          <path d="M410 120H445" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn)"/>
+          <rect class="task" x="450" y="85" width="220" height="70" rx="9"/><text class="bpmn-label" x="560" y="112" text-anchor="middle">Consultar Banner</text><text class="bpmn-small" x="560" y="133" text-anchor="middle">TZRCONS y SPBPERS</text>
+          <path d="M670 120H705" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn)"/>
+          <polygon class="gateway" points="750,75 795,120 750,165 705,120"/><text class="bpmn-label" x="750" y="116" text-anchor="middle">+</text><text class="bpmn-small" x="750" y="192" text-anchor="middle">Validar contrato</text>
+          <path d="M795 120H835" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn)"/>
+          <rect class="task" x="840" y="85" width="170" height="70" rx="9"/><text class="bpmn-label" x="925" y="112" text-anchor="middle">Credyty</text><text class="bpmn-small" x="925" y="133" text-anchor="middle">Contrato y oportunidad</text>
+          <path d="M1010 120H1040" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn)"/>
+          <rect class="task" x="1045" y="85" width="120" height="70" rx="9"/><text class="bpmn-label" x="1105" y="112" text-anchor="middle">Salesforce</text><text class="bpmn-small" x="1105" y="133" text-anchor="middle">Datos personales</text>
+          <path d="M750 165V250H930" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn)"/>
+          <rect class="task" x="935" y="215" width="210" height="70" rx="9"/><text class="bpmn-label" x="1040" y="242" text-anchor="middle">Consolidar información</text><text class="bpmn-small" x="1040" y="263" text-anchor="middle">y mapear IZTZTER</text>
+          <path d="M750 165V360" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn)"/><text class="bpmn-yesno" x="765" y="285">Excepción</text>
+          <rect class="task-manual" x="650" y="375" width="210" height="72" rx="9"/><text class="bpmn-label" x="755" y="403" text-anchor="middle">Revisión manual</text><text class="bpmn-small" x="755" y="424" text-anchor="middle">Contrato o persona existente</text>
+          <path d="M860 411H910V250H935" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn)"/><text class="bpmn-yesno" x="880" y="400">Corregido</text>
+          <path d="M1040 285V565" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn)"/>
+          <rect class="task-banner" x="930" y="570" width="220" height="70" rx="9"/><text class="bpmn-label" x="1040" y="597" text-anchor="middle">Inyectar IZTZTER</text><text class="bpmn-small" x="1040" y="618" text-anchor="middle">Solo registros sin marcador</text>
+          <path d="M1040 640V670" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn)"/>
+          <rect class="task-banner" x="930" y="675" width="220" height="70" rx="9"/><text class="bpmn-label" x="1040" y="702" text-anchor="middle">Ejecutar proceso MDUU</text><text class="bpmn-small" x="1040" y="723" text-anchor="middle">Generar PIDM e ID Banner</text>
+          <path d="M930 710H860" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn)"/>
+          <polygon class="gateway" points="815,665 860,710 815,755 770,710"/><text class="bpmn-label" x="815" y="706" text-anchor="middle">+</text><text class="bpmn-small" x="815" y="782" text-anchor="middle">¿PIDM generado?</text>
+          <path d="M770 710H670" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn)"/><text class="bpmn-yesno" x="720" y="698">Sí</text>
+          <rect class="task" x="450" y="675" width="215" height="70" rx="9"/><text class="bpmn-label" x="558" y="702" text-anchor="middle">Actualizar Data Hub</text><text class="bpmn-small" x="558" y="723" text-anchor="middle">PIDM, ID Banner y marcadores</text>
+          <path d="M450 710H390" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn)"/>
+          <circle class="end-event" cx="355" cy="710" r="22"/><text class="bpmn-small" x="355" y="748" text-anchor="middle">Fin</text>
+          <path d="M815 755V800H750V447" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn)"/><text class="bpmn-yesno" x="830" y="790">No</text>
+          <text class="bpmn-small" x="130" y="905">Convención BPMN: círculo = evento · rectángulo redondeado = tarea · rombo = decisión / validación · carriles = responsable.</text>
+        </svg>
+        <svg class="legacy-flow" viewBox="0 0 1200 1010" role="img" aria-label="Diagrama BPMN con responsables: Analítica y Matrícula y Cartera">
+          <defs><marker id="arrow-responsable" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#637084"/></marker></defs>
+          <rect x="20" y="20" width="1160" height="930" rx="8" fill="#fff" stroke="#91a0b5" stroke-width="2"/>
+          <rect class="lane" x="120" y="20" width="1060" height="650"/><rect class="lane" x="120" y="670" width="1060" height="280"/>
+          <rect class="lane-title" x="20" y="20" width="100" height="650"/><rect class="lane-title" x="20" y="670" width="100" height="280"/>
+          <text class="bpmn-label" x="70" y="345" text-anchor="middle" transform="rotate(-90 70 345)">ANALÍTICA</text>
+          <text class="bpmn-label" x="70" y="810" text-anchor="middle" transform="rotate(-90 70 810)">MATRÍCULA Y CARTERA</text>
+
+          <circle class="event" cx="170" cy="110" r="22"/><text class="bpmn-small" x="170" y="148" text-anchor="middle">Inicio</text>
+          <path d="M192 110H225" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <rect class="task" x="230" y="75" width="190" height="70" rx="9"/><text class="bpmn-label" x="325" y="103" text-anchor="middle">Consultar Schoolpack</text><text class="bpmn-small" x="325" y="125" text-anchor="middle">TWebEnr</text>
+          <path d="M420 110H455" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <rect class="task" x="460" y="75" width="220" height="70" rx="9"/><text class="bpmn-label" x="570" y="103" text-anchor="middle">Consultar Banner</text><text class="bpmn-small" x="570" y="125" text-anchor="middle">TZRCONS y SPBPERS</text>
+          <path d="M680 110H720" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <polygon class="gateway" points="765,65 810,110 765,155 720,110"/><text class="bpmn-label" x="765" y="116" text-anchor="middle">×</text><text class="bpmn-small" x="765" y="183" text-anchor="middle">¿Contrato existente?</text>
+          <path d="M810 110H845" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/><text class="bpmn-yesno" x="820" y="98">No</text>
+          <rect class="task" x="850" y="75" width="175" height="70" rx="9"/><text class="bpmn-label" x="938" y="103" text-anchor="middle">Validar persona</text><text class="bpmn-small" x="938" y="125" text-anchor="middle">WebNroDoc = SPBPERS_SSN</text>
+
+          <path d="M765 155V715" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-responsable)"/><text class="bpmn-yesno" x="782" y="420">Sí</text>
+          <rect class="task-manual" x="655" y="720" width="220" height="72" rx="9"/><text class="bpmn-label" x="765" y="748" text-anchor="middle">Recibir novedad</text><text class="bpmn-small" x="765" y="769" text-anchor="middle">Correo por contrato duplicado</text>
+          <path d="M765 792V815" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <rect class="task-manual" x="650" y="820" width="230" height="70" rx="9"/><text class="bpmn-label" x="765" y="848" text-anchor="middle">Definir tratamiento</text><text class="bpmn-small" x="765" y="869" text-anchor="middle">Continuar o abordar manualmente</text>
+          <path d="M650 855H580V190H765V155" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-responsable)"/>
+
+          <path d="M938 145V200H330" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-responsable)"/>
+          <rect class="task" x="145" y="205" width="180" height="70" rx="9"/><text class="bpmn-label" x="235" y="233" text-anchor="middle">Consultar Credyty</text><text class="bpmn-small" x="235" y="254" text-anchor="middle">Contrato y oportunidad</text>
+          <path d="M325 240H360" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <rect class="task" x="365" y="205" width="185" height="70" rx="9"/><text class="bpmn-label" x="458" y="233" text-anchor="middle">Cruzar oportunidad</text><text class="bpmn-small" x="458" y="254" text-anchor="middle">Schoolpack ↔ Credyty</text>
+          <path d="M550 240H585" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <rect class="task" x="590" y="205" width="175" height="70" rx="9"/><text class="bpmn-label" x="678" y="233" text-anchor="middle">Consultar Salesforce</text><text class="bpmn-small" x="678" y="254" text-anchor="middle">Datos demográficos</text>
+          <path d="M765 240H800" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <rect class="task" x="805" y="205" width="205" height="70" rx="9"/><text class="bpmn-label" x="908" y="233" text-anchor="middle">Cruzar por oportunidad</text><text class="bpmn-small" x="908" y="254" text-anchor="middle">Credyty ↔ Salesforce</text>
+
+          <path d="M908 275V330H745" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-responsable)"/>
+          <rect class="task" x="520" y="335" width="220" height="70" rx="9"/><text class="bpmn-label" x="630" y="363" text-anchor="middle">Preparar Data Hub</text><text class="bpmn-small" x="630" y="384" text-anchor="middle">Mapeo completo IZTZTER</text>
+          <path d="M740 370H780" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <polygon class="gateway" points="825,325 870,370 825,415 780,370"/><text class="bpmn-label" x="825" y="376" text-anchor="middle">×</text><text class="bpmn-small" x="825" y="442" text-anchor="middle">¿Marcador NULL?</text>
+          <path d="M870 370H900" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/><text class="bpmn-yesno" x="874" y="357">Sí</text>
+          <rect class="task-banner" x="905" y="335" width="185" height="70" rx="9"/><text class="bpmn-label" x="998" y="363" text-anchor="middle">Cargar IZTZTER</text><text class="bpmn-small" x="998" y="384" text-anchor="middle">Banner</text>
+          <path d="M825 415V465H690" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-responsable)"/><text class="bpmn-yesno" x="840" y="454">No</text>
+          <rect class="task" x="485" y="430" width="200" height="70" rx="9"/><text class="bpmn-label" x="585" y="458" text-anchor="middle">No reprocesar</text><text class="bpmn-small" x="585" y="479" text-anchor="middle">Registro ya insertado</text>
+
+          <path d="M998 405V455" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <rect class="task-banner" x="895" y="460" width="205" height="70" rx="9"/><text class="bpmn-label" x="998" y="488" text-anchor="middle">Ejecutar MDUU</text><text class="bpmn-small" x="998" y="509" text-anchor="middle">PIDM e ID Banner</text>
+          <path d="M895 495H850" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <polygon class="gateway" points="805,450 850,495 805,540 760,495"/><text class="bpmn-label" x="805" y="501" text-anchor="middle">×</text><text class="bpmn-small" x="805" y="567" text-anchor="middle">¿PIDM generado?</text>
+          <path d="M760 495H710" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/><text class="bpmn-yesno" x="725" y="482">Sí</text>
+          <rect class="task" x="495" y="460" width="210" height="70" rx="9"/><text class="bpmn-label" x="600" y="488" text-anchor="middle">Actualizar Data Hub</text><text class="bpmn-small" x="600" y="509" text-anchor="middle">PIDM, ID y marcador</text>
+          <path d="M495 495H445" stroke="#637084" stroke-width="2" marker-end="url(#arrow-responsable)"/>
+          <circle class="end-event" cx="410" cy="495" r="22"/><text class="bpmn-small" x="410" y="533" text-anchor="middle">Fin</text>
+          <path d="M805 540V595H1030" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-responsable)"/><text class="bpmn-yesno" x="820" y="584">No</text>
+          <rect class="task" x="900" y="560" width="230" height="70" rx="9"/><text class="bpmn-label" x="1015" y="588" text-anchor="middle">Validar ejecución</text><text class="bpmn-small" x="1015" y="609" text-anchor="middle">Revisar error y reintentar</text>
+          <path d="M900 595H850V495H895" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-responsable)"/>
+          <text class="bpmn-small" x="135" y="980">Responsables tomados del archivo: Analítica ejecuta los pasos automáticos; Matrícula y Cartera interviene únicamente ante contratos duplicados.</text>
+        </svg>
+        <svg viewBox="0 0 1200 1160" role="img" aria-label="Diagrama BPMN organizado con responsables Analítica y Matrícula y Cartera">
+          <defs>
+            <marker id="arrow-bpmn-clean" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#637084"/></marker>
+          </defs>
+
+          <rect x="20" y="20" width="1160" height="1080" rx="8" fill="#fff" stroke="#91a0b5" stroke-width="2"/>
+          <rect class="lane" x="120" y="20" width="1060" height="760"/>
+          <rect class="lane" x="120" y="780" width="1060" height="320"/>
+          <rect class="lane-title" x="20" y="20" width="100" height="760"/>
+          <rect class="lane-title" x="20" y="780" width="100" height="320"/>
+          <text class="bpmn-label" x="70" y="400" text-anchor="middle" transform="rotate(-90 70 400)">ANALÍTICA</text>
+          <text class="bpmn-label" x="70" y="940" text-anchor="middle" transform="rotate(-90 70 940)">MATRÍCULA Y CARTERA</text>
+
+          <!-- Validación inicial -->
+          <circle class="event" cx="165" cy="105" r="22"/><text class="bpmn-small" x="165" y="144" text-anchor="middle">Inicio</text>
+          <path d="M187 105H220" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <rect class="task" x="225" y="70" width="185" height="70" rx="9"/>
+          <text class="bpmn-label" x="318" y="98" text-anchor="middle">Consultar Schoolpack</text><text class="bpmn-small" x="318" y="120" text-anchor="middle">TWebEnr</text>
+          <path d="M410 105H445" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <rect class="task" x="450" y="70" width="220" height="70" rx="9"/>
+          <text class="bpmn-label" x="560" y="98" text-anchor="middle">Consultar Banner</text><text class="bpmn-small" x="560" y="120" text-anchor="middle">TZRCONS y SPBPERS</text>
+          <path d="M670 105H700" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <polygon class="gateway" points="745,60 790,105 745,150 700,105"/>
+          <text class="bpmn-label" x="745" y="111" text-anchor="middle">×</text><text class="bpmn-small" x="745" y="185" text-anchor="middle">¿Contrato existente?</text>
+          <path d="M790 105H825" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <text class="bpmn-yesno" x="800" y="92">No</text>
+          <rect class="task" x="830" y="70" width="210" height="70" rx="9"/>
+          <text class="bpmn-label" x="935" y="98" text-anchor="middle">Validar persona</text><text class="bpmn-small" x="935" y="120" text-anchor="middle">WebNroDoc = SPBPERS_SSN</text>
+
+          <!-- Excepción humana: ruta por el borde derecho, sin cruzar tareas -->
+          <path d="M745 150V165H1125V885H875" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn-clean)"/>
+          <text class="bpmn-yesno" x="835" y="181">Sí · 4.1</text>
+          <rect class="task-manual" x="650" y="850" width="225" height="70" rx="9"/>
+          <text class="bpmn-label" x="763" y="878" text-anchor="middle">Recibir novedad</text><text class="bpmn-small" x="763" y="899" text-anchor="middle">Correo por contrato duplicado</text>
+          <path d="M763 920V960" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <rect class="task-manual" x="640" y="965" width="245" height="72" rx="9"/>
+          <text class="bpmn-label" x="763" y="993" text-anchor="middle">Definir tratamiento</text><text class="bpmn-small" x="763" y="1014" text-anchor="middle">Continuar o abordar manualmente</text>
+          <path d="M640 1001H555" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <circle class="end-event" cx="520" cy="1001" r="22"/><text class="bpmn-small" x="520" y="1040" text-anchor="middle">Fin de excepción</text>
+
+          <!-- Cruces automáticos -->
+          <path d="M935 140V205H255" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn-clean)"/>
+          <rect class="task" x="145" y="210" width="205" height="70" rx="9"/>
+          <text class="bpmn-label" x="248" y="238" text-anchor="middle">Consultar Credyty</text><text class="bpmn-small" x="248" y="259" text-anchor="middle">Contrato y oportunidad</text>
+          <path d="M350 245H385" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <rect class="task" x="390" y="210" width="190" height="70" rx="9"/>
+          <text class="bpmn-label" x="485" y="238" text-anchor="middle">Cruzar oportunidad</text><text class="bpmn-small" x="485" y="259" text-anchor="middle">Schoolpack ↔ Credyty</text>
+          <path d="M580 245H615" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <rect class="task" x="620" y="210" width="185" height="70" rx="9"/>
+          <text class="bpmn-label" x="713" y="238" text-anchor="middle">Consultar Salesforce</text><text class="bpmn-small" x="713" y="259" text-anchor="middle">Datos demográficos</text>
+          <path d="M805 245H840" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <rect class="task" x="845" y="210" width="210" height="70" rx="9"/>
+          <text class="bpmn-label" x="950" y="238" text-anchor="middle">Cruzar por oportunidad</text><text class="bpmn-small" x="950" y="259" text-anchor="middle">Credyty ↔ Salesforce</text>
+
+          <!-- Preparación e inyección -->
+          <path d="M950 280V335H690" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn-clean)"/>
+          <rect class="task" x="455" y="340" width="230" height="72" rx="9"/>
+          <text class="bpmn-label" x="570" y="369" text-anchor="middle">Preparar Data Hub</text><text class="bpmn-small" x="570" y="390" text-anchor="middle">Mapeo completo IZTZTER</text>
+          <path d="M685 376H705" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <polygon class="gateway" points="750,331 795,376 750,421 705,376"/>
+          <text class="bpmn-label" x="750" y="382" text-anchor="middle">×</text><text class="bpmn-small" x="750" y="454" text-anchor="middle">¿Marcador en NULL?</text>
+          <path d="M795 376H835" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <text class="bpmn-yesno" x="804" y="363">Sí</text>
+          <rect class="task-banner" x="840" y="340" width="205" height="72" rx="9"/>
+          <text class="bpmn-label" x="943" y="369" text-anchor="middle">Cargar IZTZTER</text><text class="bpmn-small" x="943" y="390" text-anchor="middle">Banner</text>
+
+          <!-- No se reprocesa: ruta independiente -->
+          <path d="M750 421V480H695" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn-clean)"/>
+          <text class="bpmn-yesno" x="765" y="466">No</text>
+          <rect class="task" x="500" y="485" width="190" height="70" rx="9"/>
+          <text class="bpmn-label" x="595" y="513" text-anchor="middle">No reprocesar</text><text class="bpmn-small" x="595" y="534" text-anchor="middle">Registro ya insertado</text>
+          <path d="M500 520H455" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <circle class="end-event" cx="420" cy="520" r="22"/><text class="bpmn-small" x="420" y="559" text-anchor="middle">Fin</text>
+
+          <!-- Retorno de PIDM -->
+          <path d="M943 412V475" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <rect class="task-banner" x="840" y="480" width="205" height="72" rx="9"/>
+          <text class="bpmn-label" x="943" y="509" text-anchor="middle">Ejecutar MDUU</text><text class="bpmn-small" x="943" y="530" text-anchor="middle">PIDM e ID Banner</text>
+          <path d="M840 516H800" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <polygon class="gateway" points="755,471 800,516 755,561 710,516"/>
+          <text class="bpmn-label" x="755" y="522" text-anchor="middle">×</text><text class="bpmn-small" x="755" y="594" text-anchor="middle">¿PIDM generado?</text>
+          <path d="M710 516H680V650H670" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn-clean)"/>
+          <text class="bpmn-yesno" x="695" y="503">Sí</text>
+          <rect class="task" x="430" y="615" width="235" height="72" rx="9"/>
+          <text class="bpmn-label" x="548" y="644" text-anchor="middle">Actualizar Data Hub</text><text class="bpmn-small" x="548" y="665" text-anchor="middle">PIDM, ID Banner y marcador</text>
+          <path d="M430 651H385" stroke="#637084" stroke-width="2" marker-end="url(#arrow-bpmn-clean)"/>
+          <circle class="end-event" cx="350" cy="651" r="22"/><text class="bpmn-small" x="350" y="690" text-anchor="middle">Fin</text>
+
+          <path d="M755 561V630H865" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn-clean)"/>
+          <text class="bpmn-yesno" x="770" y="615">No</text>
+          <rect class="task" x="870" y="595" width="225" height="72" rx="9"/>
+          <text class="bpmn-label" x="983" y="624" text-anchor="middle">Validar ejecución</text><text class="bpmn-small" x="983" y="645" text-anchor="middle">Revisar error y reintentar</text>
+          <path d="M983 667V710H1080V516H1045" stroke="#637084" stroke-width="2" fill="none" marker-end="url(#arrow-bpmn-clean)"/>
+          <text class="bpmn-small" x="1010" y="728" text-anchor="middle">Reintento</text>
+
+          <text class="bpmn-small" x="140" y="1075">Responsables: Analítica ejecuta todo el flujo automático. Matrícula y Cartera interviene únicamente ante contratos duplicados.</text>
+        </svg>
+      </div>
+    </section>
+    <section id="vistaPasos" class="view">
+    <section class="toolbar" aria-label="Filtros del flujo"><label for="tipo">Ver por tipo</label><select id="tipo"><option value="Todos">Todos los tipos</option><option>Consulta</option><option>Validación</option><option>Inyección</option><option>Update</option></select><input id="buscar" type="search" placeholder="Buscar sistema, campo o actividad…"></section>
+    <section class="layout">
+      <div id="lista" class="list" aria-label="Pasos del proceso"></div>
+      <aside id="detalle" class="detail" aria-live="polite"></aside>
+    </section>
+    </section>
+  </main>
+  <footer>Seleccione un paso para consultar su actividad, reglas, sistema, responsable, campos y controles.</footer>
+  <script>
+    const mapeo=[
+      ['IZTZTER_ACTIVITY_DATE','Fecha del cargue'],['IZTZTER_USER_ID','Valor fijo: Migración'],['IZTZTER_ENTITY_IND','Tipo de cuenta Salesforce: P o E'],['IZTZTER_TIPO_DOC','Schoolpack · WebTipDoc'],['IZTZTER_DOC_NUMBER','Schoolpack · WebNroDoc'],['IZTZTER_FIRST_NAME','Schoolpack · WebPriNom'],['IZTZTER_MIDDLE_NAME','Schoolpack · WebSegNom'],['IZTZTER_LAST_NAME','Concatenar WebPriApe + WebSegApe'],['IZTZTER_EMAIL','Salesforce · Correo electrónico'],['IZTZTER_CELULAR','Salesforce · Celular'],['IZTZTER_DIRECCION','Salesforce · Dirección'],['IZTZTER_PAIS_SF','Salesforce · País'],['IZTZTER_DEPT_SF','Salesforce · Departamento'],['IZTZTER_CIUDAD_SF','Salesforce · Ciudad'],['IZTZTER_SEX_SF','Salesforce · Sexo'],['IZTZTER_MRTL_CODE_SF','Valor fijo: Soltero'],['IZTZTER_BIRTH_DATE','Salesforce · Fecha de nacimiento'],['IZTZTER_EXPI_DATE_EXP','Salesforce · Fecha de expedición'],['IZTZTER_VERF_DIGIT','Salesforce · Dígito de verificación'],['IZTZTER_CONFID_IND','Salesforce · Autorización Ley 2300'],['MARCADOR_IZTZTER','NULL pendiente / marcado cuando se inserta']
+    ];
+    const pasos=[
+      {n:1,tipo:'Consulta',sistema:'Schoolpack',actividad:'Consultar TWebEnr',resumen:'Obtener contrato, documento, nombres y apellidos desde la tabla definida para el desarrollo.',campos:'WebCodCon, WebTipDoc, WebNroDoc, WebPriNom, WebSegNom, WebPriApe, WebSegApe',reglas:['Consultar únicamente TWebEnr.','Para que un registro llegue a la tabla, debe estar seleccionada la opción “No disponible” en la configuración académica de Schoolpack.']},
+      {n:2,tipo:'Consulta',sistema:'Banner',actividad:'Consultar contratos TZRCONS',resumen:'Obtener los contratos existentes en Banner para compararlos con Schoolpack.',campos:'TZRCONS_NUM_CONTRATO',reglas:['TZRCONS_NUM_CONTRATO es la llave de contrato para el cruce.']},
+      {n:3,tipo:'Consulta',sistema:'Banner',actividad:'Consultar personas SPBPERS',resumen:'Obtener documentos de personas creadas en Banner.',campos:'SPBPERS_SSN',reglas:['SPBPERS_SSN corresponde al número de documento.','Permite validar si titular o beneficiario ya existe en Banner.']},
+      {n:4,tipo:'Validación',sistema:'KNIME',actividad:'Validar contrato existente',resumen:'Cruzar contratos provenientes de Schoolpack contra Banner.',campos:'WebCodCon = TZRCONS_NUM_CONTRATO',reglas:['Resultado NULL: el contrato de Schoolpack no existe en Banner.','Resultado con coincidencia: generar revisión manual para identificar por qué existe.']},
+      {n:5,tipo:'Validación',sistema:'KNIME',actividad:'Validar persona existente',resumen:'Validar si estudiante, beneficiario o titular ya está creado en Banner.',campos:'WebNroDoc = SPBPERS_SSN',reglas:['Resultado NULL: la persona no existe en Banner.','Resultado con coincidencia: revisar relación con otro contrato antes de continuar.']},
+      {n:6,tipo:'Consulta',sistema:'API Credyty',actividad:'Consultar Credyty',resumen:'Consumir la API de Credyty para relacionar el contrato con su oportunidad comercial.',campos:'Contrato, Oportunidad',reglas:['La respuesta llega en formato JSON.','El consumo debe permitir identificar contrato y oportunidad.']},
+      {n:7,tipo:'Validación',sistema:'KNIME',actividad:'Cruzar Schoolpack con Credyty',resumen:'Obtener la oportunidad necesaria para consultar Salesforce.',campos:'WebCodCon = Contrato',reglas:['El resultado debe contener el ID de oportunidad.']},
+      {n:8,tipo:'Consulta',sistema:'Salesforce',actividad:'Consultar datos demográficos',resumen:'Obtener información comercial, de contacto y demográfica desde los objetos relacionados de Salesforce.',campos:'ID oportunidad, ID cuenta, celular, dirección, correo, país, departamento, ciudad, género, sexo, fecha nacimiento, fecha expedición',reglas:['La consulta debe integrar objetos de Salesforce usando sus llaves foráneas.']},
+      {n:9,tipo:'Validación',sistema:'KNIME',actividad:'Cruzar Credyty con Salesforce',resumen:'Enriquecer el registro con la información demográfica faltante.',campos:'Oportunidad Credyty = ID de oportunidad Salesforce',reglas:['Salesforce no maneja código de contrato; el cruce debe hacerse por oportunidad.']},
+      {n:10,tipo:'Inyección',sistema:'KNIME / Data Hub',actividad:'Preparar información IZTZTER',resumen:'Mapear y almacenar la información consolidada en la estructura requerida para la carga Banner.',campos:'Campos de salida IZTZTER',reglas:['Los nombres de columnas deben mantenerse exactamente como la estructura de IZTZTER.','MARCADOR_IZTZTER queda NULL mientras el dato no haya sido insertado.'],mapeo:true},
+      {n:11,tipo:'Inyección',sistema:'KNIME / Banner',actividad:'Cargar IZTZTER en Banner',resumen:'Insertar en Banner la información previamente alojada en Data Hub.',campos:'Tabla IZTZTER',reglas:['Después de cada inyección validar fecha, primer nombre, segundo nombre y apellidos.']},
+      {n:12,tipo:'Inyección',sistema:'Banner',actividad:'Ejecutar automatización MDUU',resumen:'Ejecutar el proceso de MDUU para crear o actualizar relaciones en Banner.',campos:'IZTZTER_PIDM, IZTZTER_ID_BANNER',reglas:['Verificar que IZTZTER_PIDM devuelva el nuevo PIDM e ID relacionado para estudiante y titular.']},
+      {n:13,tipo:'Update',sistema:'Banner / Data Hub',actividad:'Actualizar retorno y cierre',resumen:'Devolver PIDM e ID Banner al Data Hub y confirmar el resultado final.',campos:'IZTZTER_PIDM, IZTZTER_ID_BANNER, MARCADOR_IZTZTER',reglas:['El marcador actualizado confirma que el registro se inyectó a Banner.','Validar en SPAIDEN la creación correcta de estudiante y titular.','Fin del proceso: creación de estudiante y titular mediante MDUU.']}
+    ];
+    const lista=document.getElementById('lista'),detalle=document.getElementById('detalle'),tipo=document.getElementById('tipo'),buscar=document.getElementById('buscar');let activo=1;
+    const etiqueta=x=>x==='Inyección'?'inyeccion':x==='Validación'?'validacion':x==='Update'?'update':'';
+    function renderLista(){const texto=buscar.value.toLowerCase();const seleccion=tipo.value;const visibles=pasos.filter(p=>(seleccion==='Todos'||p.tipo===seleccion)&&JSON.stringify(p).toLowerCase().includes(texto));lista.innerHTML=visibles.length?visibles.map(p=>`<article class="step ${p.n===activo?'active':''}" data-step="${p.n}" data-id="${p.n}" tabindex="0"><div class="step-top"><div><h3>${p.actividad}</h3><p>${p.resumen}</p></div><span class="tag ${etiqueta(p.tipo)}">${p.tipo}</span></div></article>`).join(''):'<div class="empty">No se encontraron pasos con ese filtro.</div>';lista.querySelectorAll('.step').forEach(x=>{x.onclick=()=>{activo=+x.dataset.id;renderLista();renderDetalle()};x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click()}}});}
+    function renderDetalle(){const p=pasos.find(x=>x.n===activo)||pasos[0];detalle.innerHTML=`<div class="detail-head"><small>Paso ${p.n} · ${p.tipo}</small><h2>${p.actividad}</h2></div><div class="detail-body"><div class="info-grid"><div class="info"><b>Sistema</b><span>${p.sistema}</span></div><div class="info"><b>Responsable</b><span>Analítica</span></div></div><h4>Objetivo</h4><p>${p.resumen}</p><h4>Campos / llave de trabajo</h4><p>${p.campos}</p><h4>Reglas y controles</h4><ul>${p.reglas.map(r=>`<li>${r}</li>`).join('')}</ul>${p.mapeo?`<h4>Mapeo de campos IZTZTER</h4><table class="field-table"><thead><tr><th>Campo destino</th><th>Origen o regla</th></tr></thead><tbody>${mapeo.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')}</tbody></table>`:''}</div>`;}
+    const vistaPasos=document.getElementById('vistaPasos'),vistaDiagrama=document.getElementById('vistaDiagrama'),btnPasos=document.getElementById('btnPasos'),btnDiagrama=document.getElementById('btnDiagrama');
+    function cambiarVista(nombre){const esPasos=nombre==='pasos';vistaPasos.classList.toggle('hidden',!esPasos);vistaDiagrama.classList.toggle('hidden',esPasos);btnPasos.classList.toggle('active',esPasos);btnDiagrama.classList.toggle('active',!esPasos);}
+    btnPasos.onclick=()=>cambiarVista('pasos');btnDiagrama.onclick=()=>cambiarVista('diagrama');
+    function abrirPaso(n){activo=n;tipo.value='Todos';buscar.value='';cambiarVista('pasos');renderLista();renderDetalle();document.querySelector('.layout').scrollIntoView({behavior:'smooth',block:'start'});}
+    document.querySelectorAll('[data-open-step]').forEach(b=>b.addEventListener('click',()=>abrirPaso(+b.dataset.openStep)));
+    tipo.onchange=renderLista;buscar.oninput=renderLista;renderLista();renderDetalle();
+  </script>
+  <script>
+    (() => {
+      const procesos = [
+        {
+          id: 'persona',
+          nombre: 'Actualización persona general',
+          descripcion: 'Creación y actualización de estudiante y titular mediante MDUU.',
+          pasos: [
+            {n:'1',tipo:'Consulta',sistema:'Schoolpack',responsable:'Analítica',actividad:'Consultar TWebEnr',resumen:'Obtener contrato, documento, nombres y apellidos desde Schoolpack.',campos:'WebCodCon, WebTipDoc, WebNroDoc, WebPriNom, WebSegNom, WebPriApe, WebSegApe',reglas:['Consultar únicamente la tabla TWebEnr.']},
+            {n:'2',tipo:'Consulta',sistema:'Banner',responsable:'Analítica',actividad:'Consultar contratos TZRCONS',resumen:'Obtener contratos existentes para compararlos con Schoolpack.',campos:'TZRCONS_NUM_CONTRATO',reglas:['Esta es la llave del contrato en Banner.']},
+            {n:'3',tipo:'Consulta',sistema:'Banner',responsable:'Analítica',actividad:'Consultar personas SPBPERS',resumen:'Obtener documentos de las personas creadas en Banner.',campos:'SPBPERS_SSN',reglas:['Permite validar estudiante, titular o beneficiario existente.']},
+            {n:'4',tipo:'Validación',sistema:'KNIME',responsable:'Analítica',actividad:'Validar contrato existente',resumen:'Cruzar los contratos de Schoolpack contra Banner.',campos:'WebCodCon = TZRCONS_NUM_CONTRATO',reglas:['Un resultado NULL permite continuar el flujo automático.']},
+            {n:'4.1',tipo:'Validación',sistema:'KNIME',responsable:'Matrícula y Cartera',actividad:'Definir tratamiento del contrato duplicado',resumen:'Revisar los contratos que ya existen y definir si continúan o se abordan manualmente.',campos:'Resultado de la validación de contrato',reglas:['Paso opcional. Solo aplica si el contrato ya está registrado en Banner.']},
+            {n:'5',tipo:'Validación',sistema:'KNIME',responsable:'Analítica',actividad:'Validar persona existente',resumen:'Confirmar si el documento ya está creado en Banner.',campos:'WebNroDoc = SPBPERS_SSN',reglas:['Revisar relaciones con otros contratos antes de continuar.']},
+            {n:'6',tipo:'Consulta',sistema:'API Credyty',responsable:'Analítica',actividad:'Consultar Credyty',resumen:'Obtener la oportunidad asociada al contrato.',campos:'Contrato, Oportunidad',reglas:['La API responde información en formato JSON.']},
+            {n:'7',tipo:'Validación',sistema:'KNIME',responsable:'Analítica',actividad:'Cruzar Schoolpack con Credyty',resumen:'Relacionar contrato con oportunidad.',campos:'WebCodCon = Contrato',reglas:['El resultado debe contener el ID de oportunidad.']},
+            {n:'8',tipo:'Consulta',sistema:'Salesforce',responsable:'Analítica',actividad:'Consultar datos demográficos',resumen:'Obtener datos de contacto y demográficos desde Salesforce.',campos:'Oportunidad, cuenta, celular, correo, dirección, país, ciudad y fechas',reglas:['La consulta integra los objetos relacionados de Salesforce.']},
+            {n:'9',tipo:'Validación',sistema:'KNIME',responsable:'Analítica',actividad:'Cruzar Credyty con Salesforce',resumen:'Enriquecer el registro con información demográfica.',campos:'Oportunidad Credyty = ID oportunidad Salesforce',reglas:['El cruce se realiza por oportunidad.']},
+            {n:'10',tipo:'Inyección',sistema:'KNIME / Data Hub',responsable:'Analítica',actividad:'Preparar información IZTZTER',resumen:'Mapear los campos consolidados a la estructura de Data Hub.',campos:'Estructura IZTZTER y marcador',reglas:['El marcador queda NULL mientras el dato no haya sido insertado.']},
+            {n:'11',tipo:'Inyección',sistema:'KNIME / Banner',responsable:'Analítica',actividad:'Cargar IZTZTER en Banner',resumen:'Insertar la información consolidada en Banner.',campos:'Tabla IZTZTER',reglas:['Validar fecha, nombres y apellidos después de cada carga.']},
+            {n:'12',tipo:'Inyección',sistema:'Banner',responsable:'Analítica',actividad:'Ejecutar automatización MDUU',resumen:'Crear o actualizar las relaciones de estudiante y titular.',campos:'IZTZTER_PIDM, IZTZTER_ID_BANNER',reglas:['Validar PIDM e ID Banner generados.']},
+            {n:'13',tipo:'Update',sistema:'Banner / Data Hub',responsable:'Analítica',actividad:'Actualizar retorno y cierre',resumen:'Devolver PIDM e ID Banner al Data Hub.',campos:'PIDM, ID Banner y marcador',reglas:['Confirmar la creación en SPAIDEN.']}
+          ]
+        },
+        {
+          id: 'admisiones',
+          nombre: 'Actualización admisiones',
+          descripcion: 'Carga de admisiones, ejecución MDUU y habilitación de plan de estudios.',
+          pasos: [
+            {n:'1',tipo:'Consulta',sistema:'MySQL / Data Hub',responsable:'Analítica',actividad:'Consultar información IZTZTER',resumen:'Obtener la información de persona creada y los campos requeridos para admisiones.',campos:'Estructura IZTZTER',reglas:['Revisar Data Hub antes de iniciar la carga.']},
+            {n:'2',tipo:'Inyección',sistema:'MySQL / Data Hub',responsable:'Analítica',actividad:'Preparar estructura IZTZADM',resumen:'Configurar automáticamente los campos y nombres requeridos para admisiones.',campos:'IZTZADM_ACTIVITY_DATE, IZTZADM_PIDM, IZTZADM_MARCADOR y demás campos',reglas:['Los nombres deben respetar la estructura de IZTZADM.']},
+            {n:'3',tipo:'Inyección',sistema:'Banner',responsable:'Analítica',actividad:'Cargar IZTZADM en Banner',resumen:'Insertar la información de admisiones en Banner.',campos:'Tabla IZTZADM',reglas:['Solo se inserta cuando IZTZADM_MARCADOR cumple la condición definida.']},
+            {n:'4',tipo:'Inyección',sistema:'Banner',responsable:'Analítica',actividad:'Ejecutar MDUU de admisiones',resumen:'Correr la automatización correspondiente al proceso de admisiones.',campos:'Proceso MDUU admisiones',reglas:['Debe ejecutarse la automatización específica de admisiones.']},
+            {n:'6',tipo:'Update',sistema:'Banner / Data Hub',responsable:'Analítica',actividad:'Validar actualización del marcador',resumen:'Confirmar que la carga se realizó correctamente.',campos:'IZTZADM_MARCADOR',reglas:['El marcador debe quedar en SI.']},
+            {n:'7',tipo:'Update',sistema:'Banner',responsable:'Smart Online',actividad:'Ejecutar CAPP y validar plan de estudios',resumen:'Correr CAPP sobre la población y habilitar el plan de estudios.',campos:'Población seleccionada',reglas:['Validar el resultado en el módulo de estudiante.']}
+          ]
+        },
+        {
+          id: 'contratos',
+          nombre: 'Actualización contratos',
+          descripcion: 'Construcción de contratos, cargos y plan de pagos a partir de los Data Hub comerciales.',
+          pasos: [
+            {n:'1',tipo:'Consulta',sistema:'MySQL',responsable:'Analítica',actividad:'Consultar DATA_HUB_1',resumen:'Obtener contrato, PIDM y documento para relacionar la información contractual.',campos:'Numero_de_contrato, IZTZTER_PIDM, IZTZTER_DOC_NUMBER',reglas:['Relacionar la información con DATA_HUB_2.']},
+            {n:'2',tipo:'Consulta',sistema:'MySQL',responsable:'Analítica',actividad:'Consultar DATA_HUB_2',resumen:'Obtener programa, marcador, PIDM, periodo y contrato.',campos:'IZTZADM_PROGRAM_1, IZTZADM_MARCADOR, IZTZADM_PIDM, IZTZADM_TERM_CODE_ENTRY',reglas:['Relacionar la información con DATA_HUB_1.']},
+            {n:'3',tipo:'Validación',sistema:'KNIME',responsable:'Analítica',actividad:'Cruzar DATA_HUB_1 y DATA_HUB_2',resumen:'Unir la información de persona y admisión para diligenciar contratos.',campos:'IZTZADM_PIDM = IZTZTER_PIDM',reglas:['La información de IZTZADM corresponde al estudiante.']},
+            {n:'4',tipo:'Consulta',sistema:'Banner',responsable:'Analítica',actividad:'Consultar SARADAP',resumen:'Obtener aplicación y programa del estudiante.',campos:'SARADAP_PIDM, SARADAP_APPL_NO, SARADAP_PROGRAM_1',reglas:['Usar SARADAP_PIDM como llave de consulta.']},
+            {n:'5',tipo:'Validación',sistema:'Banner / KNIME',responsable:'Analítica',actividad:'Relacionar aplicación al contrato',resumen:'Incorporar el número de aplicación para configurar el contrato.',campos:'SARADAP_PIDM = IZTZTER_PIDM',reglas:['El número de aplicación influye en la inyección final.']},
+            {n:'6',tipo:'Consulta',sistema:'MySQL',responsable:'Analítica',actividad:'Consultar información comercial',resumen:'Obtener oportunidad, cotización, valores, fechas y responsables comerciales.',campos:'Oportunidad, cotización, inscripción, precio de venta, descuentos y ejecutivo',reglas:['La información se obtiene de objetos comerciales relacionados.']},
+            {n:'7',tipo:'Validación',sistema:'KNIME',responsable:'Analítica',actividad:'Validar oportunidad y titular',resumen:'Asegurar la coincidencia entre oportunidad y documento del titular.',campos:'ID oportunidad = IZTZTER_ID_OPORTUNIDAD; documento titular',reglas:['Se usan dos llaves para asegurar la fiabilidad.']},
+            {n:'8',tipo:'Consulta',sistema:'Excel',responsable:'Analítica',actividad:'Consultar comerciales activos',resumen:'Obtener ejecutivo de cuenta y jefe de ventas.',campos:'Documento, ejecutivo, jefe de ventas',reglas:['Usar la base activa de comerciales.']},
+            {n:'9',tipo:'Validación',sistema:'KNIME',responsable:'Analítica',actividad:'Cruzar responsables comerciales',resumen:'Relacionar Salesforce con la base de comerciales activos.',campos:'Ejecutivo y jefe de ventas',reglas:['Los nombres deben quedar en mayúsculas.']},
+            {n:'10',tipo:'Transformación',sistema:'KNIME',responsable:'Analítica',actividad:'Asignar valores por defecto',resumen:'Completar valores estándar de empresa, sede, línea de negocio, horas y demás datos contractuales.',campos:'Campos por defecto de plantilla',reglas:['La asignación se realiza de forma automática.']},
+            {n:'11',tipo:'Transformación',sistema:'KNIME',responsable:'Analítica',actividad:'Renombrar columnas de plantilla',resumen:'Ajustar nombres de origen al esquema de contratos.',campos:'NUM_CONTRATO, PIDM, FECHINICONT, VALOR_MAT, PERIODO y demás',reglas:['Conservar los nombres requeridos por la plantilla.']},
+            {n:'12',tipo:'Inyección',sistema:'MySQL',responsable:'Analítica',actividad:'Cargar DATA_HUB_3',resumen:'Insertar la información contractual transformada en el tercer Data Hub.',campos:'Información transformada',reglas:['Validar inserción antes de cargar Banner.']},
+            {n:'13',tipo:'Inyección',sistema:'Banner',responsable:'Analítica',actividad:'Cargar TEMP_CONTRATOS',resumen:'Inyectar la plantilla contractual en el esquema de desarrollo.',campos:'TEMP_CONTRATOS',reglas:['Comprobar que la información quedó cargada.']},
+            {n:'14',tipo:'Inyección',sistema:'Banner',responsable:'Analítica',actividad:'Crear contrato',resumen:'Ejecutar la primera automatización contractual.',campos:'TZRCONS_NUM_CONTRATO',reglas:['Revisar el contrato creado en TZRCONS.']},
+            {n:'15',tipo:'Update',sistema:'Banner',responsable:'Analítica',actividad:'Actualizar origen a Operación',resumen:'Cambiar el origen para los contratos nuevos.',campos:'TEMP_CONTRATOS.ORIGEN',reglas:['Los registros anteriores deben permanecer con origen Migración.']},
+            {n:'16',tipo:'Inyección',sistema:'Banner',responsable:'Analítica',actividad:'Generar cargo',resumen:'Ejecutar la automatización para generar el cargo del contrato.',campos:'Módulo TSAAREV',reglas:['Revisar el resultado en TSAAREV.']},
+            {n:'17',tipo:'Update',sistema:'Banner',responsable:'Matrícula y Cartera',actividad:'Ejecutar dispersión de pagos',resumen:'Dispersar los pagos posteriores a la generación del cargo.',campos:'Proceso Univ',reglas:['Actividad sensible: confirmar antes de ejecutar.']},
+            {n:'18',tipo:'Inyección',sistema:'Banner',responsable:'Analítica',actividad:'Desplegar plan de pagos',resumen:'Ejecutar la automatización final para mostrar el plan de pagos.',campos:'Plan de pagos',reglas:['Verificar la información financiera en TSAAREV.']}
+          ]
+        },
+        {
+          id: 'cofae',
+          nombre: 'Proceso COFAE',
+          descripcion: 'Gestión de retenciones, acuerdos, poblaciones, boletos y horas de clase para Smart Online.',
+          pasos: [
+            {n:'1',tipo:'Validación',sistema:'Banner',responsable:'COFAE',actividad:'Retención manual',resumen:'Validar el estado de cuenta y aplicar el bloqueo correspondiente por mora.',campos:'SOAHOLD, estado de cuenta, comentario',reglas:['Generar el bloqueo por mora en SOAHOLD.','Registrar el comentario de la gestión.']},
+            {n:'2',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Cláusula penal',resumen:'Validar el estado de cuenta y generar el boleto asociado a la cláusula penal.',campos:'Estado de cuenta, valor del 25%, boleto, comentario',reglas:['El valor del boleto corresponde al 25% de la cláusula penal.','Registrar el comentario de la gestión.']},
+            {n:'3',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Cláusula especial',resumen:'Validar la cuenta y generar el boleto que corresponda a la cláusula especial.',campos:'Estado de cuenta, valor de cláusula, boleto, comentario',reglas:['Validar la condición aplicable antes de generar el boleto.','Registrar el comentario de la gestión.']},
+            {n:'4',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Descuento',resumen:'Validar el estado de cuenta y generar el boleto para aplicar el descuento.',campos:'Estado de cuenta, descuento, boleto, comentario',reglas:['Aplicar únicamente el descuento autorizado.','Registrar el comentario de la gestión.']},
+            {n:'5',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Pronto pago',resumen:'Validar la cuenta y generar el boleto con el beneficio de pronto pago.',campos:'Estado de cuenta, beneficio de pronto pago, boleto, comentario',reglas:['Confirmar que el beneficio de pronto pago esté vigente.','Registrar el comentario de la gestión.']},
+            {n:'6',tipo:'Update',sistema:'Banner',responsable:'COFAE',actividad:'Repactación',resumen:'Simular, preautorizar y autorizar una repactación de acuerdo con la validación de la cuenta.',campos:'TVISIMU, TVASIMP, TVASIMU, comentario',reglas:['Validar el estado de cuenta antes de iniciar.','Ejecutar en orden: simulación, preautorización y autorización.','Registrar el comentario de la gestión.']},
+            {n:'7',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Pago acuerdo',resumen:'Validar la cuenta y generar el boleto asociado al acuerdo de pago.',campos:'Estado de cuenta, valor acordado, boleto, comentario',reglas:['Confirmar las condiciones del acuerdo antes de generar el boleto.','Registrar el comentario de la gestión.']},
+            {n:'8',tipo:'Update',sistema:'Banner',responsable:'COFAE',actividad:'Ampliación',resumen:'Validar el estado de cuenta, cumplimiento del acuerdo y pagos antes de extender el contrato.',campos:'TZACONS, estado de cuenta, acuerdo, comentario',reglas:['Validar el comentario y los pagos realizados.','Generar la ampliación en TZACONS.']},
+            {n:'9',tipo:'Update',sistema:'Banner',responsable:'COFAE',actividad:'Liberación de retención manual',resumen:'Confirmar el pago de la obligación y liberar la retención aplicada.',campos:'SOAHOLD, estado de cuenta, comentario',reglas:['Liberar el bloqueo en SOAHOLD únicamente cuando la obligación esté pagada.','Registrar el comentario de la gestión.']},
+            {n:'10',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Creación de población automática',resumen:'Crear una población desde la aplicación y cargar el archivo previamente generado.',campos:'Aplicación, selección, IDs de población, parámetros, archivo plano',reglas:['Cargar el archivo con los IDs de la población.','Configurar los parámetros y verificar la salida del archivo plano.']},
+            {n:'11',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Creación de población manual',resumen:'Crear una población mediante el cargue manual de los IDs requeridos.',campos:'GLAEXTR, aplicación, selección, IDs',reglas:['Cargar manualmente los IDs de la población en GLAEXTR.']},
+            {n:'12',tipo:'Update',sistema:'Banner',responsable:'COFAE',actividad:'Retención automática',resumen:'Configurar la regla y los parámetros para generar la retención automática.',campos:'Regla de retención, parámetros, archivo plano',reglas:['Validar el tipo de regla antes de ejecutar.','Configurar lineamientos y parámetros.','Verificar la salida del archivo plano.']},
+            {n:'13',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Generación de boletos masivos',resumen:'Ejecutar la generación masiva de boletos para la población definida.',campos:'Población, parámetros, proceso de boletos, archivo plano',reglas:['Configurar los parámetros de generación.','Validar la salida del archivo plano.']},
+            {n:'14',tipo:'Update',sistema:'Banner',responsable:'COFAE',actividad:'Activación de horas de clase',resumen:'Validar el estado de cuenta y liberar las horas de clase del contrato.',campos:'TZACONS, estado de cuenta, comentario',reglas:['El contrato debe estar a paz y salvo según el comentario registrado.','Liberar las horas de clase en TZACONS.']}
+          ]
+        },
+        {
+          id: 'sac',
+          nombre: 'Proceso SAC',
+          descripcion: 'Gestión de servicio al cliente para ajustes contractuales, financieros y académicos en Smart Online.',
+          pasos: [
+            {n:'1',tipo:'Validación',sistema:'Banner',responsable:'SAC',actividad:'Validación de datos',resumen:'Corroborar que la información cargada en Banner sea correcta y corresponda al programa adquirido.',campos:'TZACONS, SPAIDEN, SAAADMS, programa',reglas:['Validar la información contractual, personal y de admisión antes de continuar.']},
+            {n:'2',tipo:'Consulta',sistema:'Banner',responsable:'SAC',actividad:'Estado de cuenta',resumen:'Consultar el plan de pagos adquirido para soportar los trámites solicitados.',campos:'TZAAREV, plan de pagos',reglas:['La consulta debe reflejar el estado actual del contrato.']},
+            {n:'3',tipo:'Inyección',sistema:'Banner',responsable:'SAC',actividad:'Boleto de pago',resumen:'Generar el boleto de pago por servicios ocasionales o cláusula penal.',campos:'TZABPAP, TZAPAOR, boleto',reglas:['Validar el concepto antes de generar el boleto.']},
+            {n:'4',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Observaciones financieras',resumen:'Registrar los comentarios de acuerdo con la gestión realizada.',campos:'TGACOMC, comentario',reglas:['El comentario debe describir la gestión realizada por SAC.']},
+            {n:'5',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Activación de horas de clase',resumen:'Validar el estado de cuenta y liberar las horas de clase cuando el cliente esté al día.',campos:'TZACONS, estado de cuenta',reglas:['El cliente debe estar al día o a paz y salvo antes de la liberación.']},
+            {n:'6',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Ampliación de contrato',resumen:'Generar la ampliación del contrato solicitada.',campos:'TZACONS',reglas:['Registrar la ampliación en el contrato correcto.']},
+            {n:'7',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Cambio de idioma',resumen:'Actualizar el idioma del contrato y bloquear el idioma anterior.',campos:'TZACONS, SOAHOLD',reglas:['Aplicar el bloqueo correspondiente al idioma anterior.']},
+            {n:'8',tipo:'Inyección',sistema:'Banner',responsable:'SAC',actividad:'Cambio de beneficiario',resumen:'Crear el nuevo estudiante y asignarlo al contrato como beneficiario.',campos:'SPAIDEN, TZACONS, SAAADMS, SAADCRV, decisión 35',reglas:['Crear el estudiante antes de asignarlo al contrato.','Aplicar la decisión 35 en SAADCRV.']},
+            {n:'9',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Repetición de nivel',resumen:'Cargar el nuevo programa para un estudiante que desea repetir un nivel.',campos:'TZACONS, programa',reglas:['El trámite aplica al mismo estudiante.']},
+            {n:'10',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Cambio de modalidad',resumen:'Actualizar la modalidad del estudiante y verificar que el pago esté completo.',campos:'TZACONS, TZAAREV',reglas:['Validar el pago total antes de aplicar el cambio.']},
+            {n:'11',tipo:'Validación',sistema:'Banner',responsable:'SAC',actividad:'Retención manual',resumen:'Validar el estado de cuenta, bloquear por mora y registrar comentario.',campos:'SOAHOLD, estado de cuenta, comentario',reglas:['Generar el bloqueo por mora en SOAHOLD.','Registrar el comentario de la gestión.']},
+            {n:'12',tipo:'Inyección',sistema:'Banner',responsable:'SAC',actividad:'Creación de estudiante',resumen:'Crear el ID del estudiante requerido para el trámite.',campos:'GOAMTCH, ID de estudiante',reglas:['Evitar duplicidades antes de crear el ID.']},
+            {n:'13',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Asignar plan de estudios',resumen:'Asignar el plan de estudios correspondiente al estudiante.',campos:'SMARQCM, plan de estudios',reglas:['Verificar que el plan corresponda al programa adquirido.']}
+          ]
+        },
+        {
+          id: 'comercial',
+          nombre: 'Proceso Comercial',
+          descripcion: 'Validación de información comercial del titular, beneficiario y cotización.',
+          pasos: [
+            {n:'1',tipo:'Validación',sistema:'Banner / Salesforce',responsable:'Comercial',actividad:'Revisión de datos del titular',resumen:'Comparar los datos del titular registrados en Banner contra Salesforce.',campos:'TZACONS, SPAIDEN, datos del titular Salesforce',reglas:['Corroborar que los datos coincidan en ambos sistemas.']},
+            {n:'2',tipo:'Validación',sistema:'Banner / Salesforce',responsable:'Comercial',actividad:'Revisión de datos del beneficiario',resumen:'Comparar los datos del beneficiario registrados en Banner contra Salesforce.',campos:'TZACONS, SPAIDEN, datos del beneficiario Salesforce',reglas:['Corroborar que los datos coincidan en ambos sistemas.']},
+            {n:'3',tipo:'Consulta',sistema:'Banner / Salesforce / Credyty',responsable:'Comercial',actividad:'Datos de la cotización',resumen:'Revisar la información de la cotización, sus valores y la referencia de crédito.',campos:'TZACONS, SPAIDEN, Salesforce, Credyty',reglas:['Validar la consistencia entre Banner, Salesforce y Credyty.']}
+          ]
+        },
+        {
+          id: 'academico',
+          nombre: 'Proceso Académico',
+          descripcion: 'Configuración académica de estudiantes, cursos, NRCs, horarios e integración de notas.',
+          pasos: [
+            {n:'1',tipo:'Inyección',sistema:'Banner',responsable:'Académico',actividad:'Creación del estudiante en SPAIDEN',resumen:'Validar la información de matrícula y crear el usuario.',campos:'SPAIDEN, matrícula',reglas:['Crear el estudiante únicamente después de validar la matrícula.']},
+            {n:'2',tipo:'Update',sistema:'Banner',responsable:'IT',actividad:'Creación de correo CEIN',resumen:'Gestionar la solicitud y creación del correo institucional en Banner.',campos:'SPAIDEN, correo institucional',reglas:['La creación requiere gestión del área de IT.']},
+            {n:'3',tipo:'Inyección',sistema:'Brightspace',responsable:'Smart Online',actividad:'Creación de plantilla de cursos / Curso Master',resumen:'Preparar la configuración base de los cursos en Brightspace.',campos:'Curso Master, configuración Brightspace',reglas:['Debe existir una configuración previa en Brightspace.']},
+            {n:'4',tipo:'Update',sistema:'Integración Banner / Brightspace',responsable:'Smart Online',actividad:'Configuración de NRCs',resumen:'Crear los NRCs a partir de los cursos disponibles en Brightspace.',campos:'SSASECT, cursos Brightspace, NRCs',reglas:['Los cursos deben estar creados antes de configurar los NRCs.']},
+            {n:'5',tipo:'Inyección',sistema:'Banner',responsable:'Smart Online',actividad:'Inscripción de estudiantes a los NRCs',resumen:'Matricular estudiantes y docentes en los NRCs correspondientes.',campos:'SFAREGS, estudiantes, docentes, NRCs',reglas:['Verificar la asignación de cada estudiante y docente.']},
+            {n:'6',tipo:'Update',sistema:'Correo / Brightspace',responsable:'Smart Online',actividad:'Contacto a estudiantes',resumen:'Contactar a los estudiantes para que ingresen al autoservicio, programador y plataforma.',campos:'Correo, autoservicio, Brightspace',reglas:['Compartir las instrucciones de acceso al estudiante.']},
+            {n:'7',tipo:'Update',sistema:'Banner',responsable:'Smart Online',actividad:'Configuración de salones',resumen:'Configurar los salones requeridos para la operación académica.',campos:'SZACHED, SLARDEF, SSAEXCL',reglas:['Verificar disponibilidad y definición de cada salón.']},
+            {n:'8',tipo:'Update',sistema:'Banner',responsable:'Smart Online',actividad:'Configuración de horarios',resumen:'Configurar los horarios docentes para permitir la inscripción a clases.',campos:'SZADAFH, SZAGDDO, SLARDEF',reglas:['Los horarios deben permitir la inscripción de estudiantes.']},
+            {n:'9',tipo:'Update',sistema:'Banner',responsable:'Smart Online',actividad:'Configuración de inscripciones',resumen:'Configurar niveles mediante la ejecución del CAPP.',campos:'SMARQCM, CAPP, niveles',reglas:['Validar la configuración de cada nivel.']},
+            {n:'10',tipo:'Update',sistema:'Integración Banner / Brightspace',responsable:'Smart Online',actividad:'Configuración de notas',resumen:'Configurar las notas que se transmitirán por la integración.',campos:'SHAGCOM, notas',reglas:['Verificar que la integración reciba la configuración correcta.']}
+          ]
+        },
+        {
+          id: 'factura-cartera',
+          nombre: 'Proceso Facturación y Cartera',
+          descripcion: 'Verificación contractual, aplicación de pagos, facturación, notas crédito y servicios ocasionales.',
+          pasos: [
+            {n:'1',tipo:'Validación',sistema:'Banner',responsable:'Facturación',actividad:'Verificación de información',resumen:'Corroborar que la información contractual y la cuota inicial estén correctas.',campos:'TZACONS, valor de cuota inicial',reglas:['Validar la información antes de aplicar pagos o facturar.']},
+            {n:'2',tipo:'Update',sistema:'Banner',responsable:'Cartera',actividad:'Aplicación de pago de cuota inicial',resumen:'Validar soporte e ingreso del pago antes de aplicar la dispersión bancaria.',campos:'Soporte de pago, cuentas Smart, dispersión de bancos',reglas:['Aplicar únicamente pagos confirmados.']},
+            {n:'3',tipo:'Inyección',sistema:'Seven',responsable:'Facturación',actividad:'Facturación en Seven',resumen:'Generar planos de facturas y clientes y cargarlos en Seven.',campos:'Matrícula, descuentos, plan de pagos, facturas, clientes',reglas:['Aplica después de radicar matrícula y configurar el plan de pagos.']},
+            {n:'4',tipo:'Validación',sistema:'Taxxa',responsable:'Facturación',actividad:'Facturación en Taxxa',resumen:'Validar que la carga se haya realizado correctamente en Taxxa.',campos:'Carga Taxxa',reglas:['Confirmar la carga correcta en el sistema.']},
+            {n:'5',tipo:'Update',sistema:'Banner',responsable:'Cartera',actividad:'Aplicación de pagos',resumen:'Ejecutar la aplicación de pagos mediante las dispersiones UNIV y ASO.',campos:'Dispersión de pagos UNIV - ASO',reglas:['Verificar el resultado de la dispersión.']},
+            {n:'6',tipo:'Inyección',sistema:'Banner',responsable:'Facturación y Cartera',actividad:'Nota crédito en Banner',resumen:'Generar nota crédito de acuerdo con la negociación reportada por las áreas solicitantes.',campos:'Negociación, nota crédito Banner',reglas:['Soportar la negociación reportada por SAC, COFAE o Jurídico.']},
+            {n:'7',tipo:'Inyección',sistema:'Seven',responsable:'Facturación y Cartera',actividad:'Nota crédito en Seven',resumen:'Generar la nota crédito correspondiente en Seven.',campos:'Negociación, nota crédito Seven',reglas:['Mantener consistencia con la nota crédito de Banner.']},
+            {n:'8',tipo:'Inyección',sistema:'Banner',responsable:'Facturación',actividad:'Servicios ocasionales',resumen:'Asignar el código de detalle del servicio ocasional y generar el boleto de pago.',campos:'Código de detalle, boleto de pago',reglas:['La solicitud puede provenir de Académica, SAC o Comercial.']},
+            {n:'9',tipo:'Update',sistema:'Banner',responsable:'Cartera',actividad:'Certificados',resumen:'Validar valores, pagos y negociaciones para emitir paz y salvo y estado de cuenta.',campos:'Contrato, pagos, negociaciones, certificado',reglas:['Confirmar las condiciones financieras antes de emitir el certificado.']}
+          ]
+        },
+        {
+          id: 'juridico',
+          nombre: 'Proceso Jurídico',
+          descripcion: 'Gestión jurídica y de cobranza para acuerdos, boletos, retenciones y poblaciones.',
+          pasos: [
+            {n:'1',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Cláusula penal',resumen:'Generar boletos por cláusula penal y gastos de cobranza después de validar la cuenta.',campos:'Estado de cuenta, boleto 25%, honorarios, IVA, comentario',reglas:['Registrar el comentario de la gestión.']},
+            {n:'2',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Pago total',resumen:'Generar boletos por pago total y gastos de cobranza.',campos:'Estado de cuenta, boleto 35%, honorarios, IVA, comentario',reglas:['Registrar el comentario de la gestión.']},
+            {n:'3',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Welcome back',resumen:'Generar boletos por el valor de Welcome back y gastos de cobranza.',campos:'Estado de cuenta, boleto 20%, honorarios, IVA, comentario',reglas:['Registrar el comentario de la gestión.']},
+            {n:'4',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Cláusula especial',resumen:'Generar el boleto por el descuento aplicado y los gastos de cobranza.',campos:'Estado de cuenta, descuento, honorarios, IVA, comentario',reglas:['Registrar el comentario de la gestión.']},
+            {n:'5',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Descuento',resumen:'Generar los boletos con descuento y gastos de cobranza.',campos:'Estado de cuenta, descuento, honorarios, IVA, comentario',reglas:['Registrar el comentario de la gestión.']},
+            {n:'6',tipo:'Update',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Repactación',resumen:'Simular, preautorizar y autorizar la repactación de cuotas.',campos:'TVISIMU, TVASIMP, TVASIMU, comentario',reglas:['Ejecutar la simulación, preautorización y autorización en ese orden.','Registrar el comentario de la gestión.']},
+            {n:'7',tipo:'Update',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Ampliación',resumen:'Validar acuerdo, pagos y paz y salvo para generar la ampliación.',campos:'TZACONS, estado de cuenta, acuerdo, comentario',reglas:['Verificar el comentario con la descripción del acuerdo antes de ampliar.']},
+            {n:'8',tipo:'Update',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Liberación de retención manual',resumen:'Liberar la retención cuando la cuenta se encuentre al día.',campos:'SOAHOLD, estado de cuenta, comentario',reglas:['Registrar el comentario de la liberación.']},
+            {n:'9',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Creación de población automática',resumen:'Crear una población mediante aplicación, selección y carga de archivo.',campos:'Aplicación, selección, IDs, parámetros, archivo plano',reglas:['Cargar el archivo con los IDs de población.','Revisar la salida del archivo plano.']},
+            {n:'10',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Creación de población manual',resumen:'Crear la población mediante carga manual de IDs.',campos:'GLAEXTR, aplicación, selección, IDs',reglas:['Cargar manualmente los IDs en GLAEXTR.']},
+            {n:'11',tipo:'Update',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Activación de horas de clase',resumen:'Liberar las horas de clase cuando el cliente esté al día o a paz y salvo.',campos:'TZACONS, estado de cuenta, comentario',reglas:['Validar la condición financiera según el comentario registrado.']}
+          ]
+        }
+      ];
+
+      const selectProceso = document.getElementById('proceso');
+      const list = document.getElementById('lista');
+      const detail = document.getElementById('detalle');
+      const processMaps = document.getElementById('diagramasProcesos');
+      const typeFilter = document.getElementById('tipo');
+      const searchFilter = document.getElementById('buscar');
+      const clean = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const byId = id => procesos.find(proceso => proceso.id === id);
+      let activeKey = 'persona:1';
+
+      if (![...typeFilter.options].some(option => option.value === 'Transformación')) typeFilter.add(new Option('Transformación', 'Transformación'));
+
+      function selectedProcesses() {
+        return selectProceso.value === 'todos' ? procesos : [byId(selectProceso.value)];
+      }
+      function tagClass(type) {
+        const normalized = clean(type);
+        if (normalized === 'inyeccion') return 'inyeccion';
+        if (normalized === 'validacion') return 'validacion';
+        if (normalized === 'update') return 'update';
+        return '';
+      }
+      function stepKey(process, step) { return `${process.id}:${step.n}`; }
+      function activeStep() {
+        const [processId, stepNumber] = activeKey.split(':');
+        const process = byId(processId) || procesos[0];
+        return { process, step: process.pasos.find(step => String(step.n) === stepNumber) || process.pasos[0] };
+      }
+      function updateSummary() {
+        const selection = selectedProcesses();
+        const steps = selection.flatMap(process => process.pasos);
+        const sources = new Set(steps.map(step => step.sistema)).size;
+        const validations = steps.filter(step => clean(step.tipo) === 'validacion').length;
+        const metricPasos = document.getElementById('metricPasos');
+        const metricFuentes = document.getElementById('metricFuentes');
+        const metricValidaciones = document.getElementById('metricValidaciones');
+        const metricProcesos = document.getElementById('metricProcesos');
+        if (metricPasos) metricPasos.textContent = steps.length;
+        if (metricFuentes) metricFuentes.textContent = sources;
+        if (metricValidaciones) metricValidaciones.textContent = validations;
+        if (metricProcesos) metricProcesos.textContent = selection.length;
+      }
+      let expandedStepGroups = new Set();
+
+      function renderSteps() {
+        const selected = selectedProcesses();
+        const query = clean(searchFilter.value);
+        const type = typeFilter.value;
+        const visible = selected.flatMap(process => process.pasos.map(step => ({ process, step }))).filter(({process, step}) => {
+          const matchesType = type === 'Todos' || step.tipo === type;
+          const matchesQuery = !query || clean([process.nombre, step.actividad, step.resumen, step.sistema, step.campos, step.responsable].join(' ')).includes(query);
+          return matchesType && matchesQuery;
+        });
+        list.innerHTML = visible.length ? visible.map(({process, step}) => `
+          <article class="step ${stepKey(process, step) === activeKey ? 'active' : ''}" data-process="${process.id}" data-step="${step.n}" tabindex="0">
+            <div class="step-top"><div><h3>${step.actividad}</h3><p><b>${process.nombre}</b> · ${step.resumen}</p></div><span class="tag ${tagClass(step.tipo)}">${step.tipo}</span></div>
+          </article>`).join('') : '<div class="empty">No se encontraron pasos con este filtro.</div>';
+        list.querySelectorAll('.step').forEach(card => {
+          const open = () => { activeKey = `${card.dataset.process}:${card.dataset.step}`; renderSteps(); renderDetail(); };
+          card.onclick = open;
+          card.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } };
+        });
+      }
+      function renderDetail() {
+        const {process, step} = activeStep();
+        detail.innerHTML = `<div class="detail-head"><div><small>${process.nombre} · Paso ${step.n} · ${step.tipo}</small><h2>${step.actividad}</h2></div><button type="button" class="view-diagram-button">Ver en diagrama</button></div><div class="detail-body"><div class="info-grid"><div class="info"><b>Sistema</b><span>${step.sistema}</span></div><div class="info"><b>Responsable</b><span>${step.responsable}</span></div></div><h4>Objetivo</h4><p>${step.resumen}</p><h4>Campos / llave de trabajo</h4><p>${step.campos}</p><h4>Reglas y controles</h4><ul>${step.reglas.map(rule => `<li>${rule}</li>`).join('')}</ul></div>`;
+        detail.querySelector('.view-diagram-button').onclick = () => {
+          selectProceso.value = process.id;
+          updateSummary(); renderSteps(); renderDetail(); renderDiagrams(); cambiarVistaMDUU('diagrama');
+          const article = processMaps.querySelector(`[data-process-diagram="${process.id}"]`);
+          if (!article) return;
+          openDiagramDetail(process, step, article);
+          const node = article.querySelector(`[data-map-process="${process.id}"][data-map-step="${step.n}"]`);
+          requestAnimationFrame(() => {
+            article.scrollIntoView({behavior:'smooth', block:'start'});
+            node?.scrollIntoView({behavior:'smooth', block:'center', inline:'center'});
+          });
+        };
+      }
+      function node(process, step) {
+        return `<button type="button" class="flow-node ${tagClass(step.tipo)} ${clean(step.responsable) !== 'analitica' ? 'manual' : ''}" data-map-process="${process.id}" data-map-step="${step.n}"><span class="node-number">Paso ${step.n} · ${step.tipo}</span><strong>${step.actividad}</strong><span>${step.sistema}</span></button>`;
+      }
+      function laneNodes(process, steps) {
+        return steps.map((step, index) => `${node(process, step)}${index < steps.length - 1 ? '<span class="flow-arrow" aria-hidden="true">→</span>' : ''}`).join('');
+      }
+      function renderDiagrams() {
+        processMaps.innerHTML = selectedProcesses().map(process => {
+          const automatic = process.pasos.filter(step => clean(step.responsable) === 'analitica');
+          const manual = process.pasos.filter(step => clean(step.responsable) !== 'analitica');
+          return `<article class="process-map"><header class="process-map-head"><div><h3>${process.nombre}</h3><p>${process.descripcion}</p></div><span class="process-map-count">${process.pasos.length} pasos</span></header><div class="process-lane"><div class="lane-caption">Responsable · Analítica</div><div class="diagram-flow">${laneNodes(process, automatic)}</div>${manual.length ? `<div class="manual-lane"><div class="lane-caption">Intervención funcional · ${manual[0].responsable}</div><div class="diagram-flow">${laneNodes(process, manual)}</div></div>` : ''}</div></article>`;
+        }).join('');
+        processMaps.querySelectorAll('[data-map-process]').forEach(button => button.addEventListener('click', () => {
+          selectProceso.value = button.dataset.mapProcess;
+          activeKey = `${button.dataset.mapProcess}:${button.dataset.mapStep}`;
+          updateSummary(); renderSteps(); renderDetail(); renderDiagrams(); cambiarVistaMDUU('pasos');
+          document.querySelector('.layout').scrollIntoView({behavior:'smooth',block:'start'});
+        }));
+      }
+      /* Reemplazo visual: BPMN con carriles, eventos, tareas y decisiones. */
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[character]));
+      }
+      function splitLines(value, maxLength = 32, maxLines = 2) {
+        const words = String(value ?? '').split(/\s+/).filter(Boolean);
+        const lines = []; let line = '';
+        words.forEach(word => {
+          const candidate = line ? `${line} ${word}` : word;
+          if (candidate.length > maxLength && line && lines.length < maxLines - 1) { lines.push(line); line = word; } else { line = candidate; }
+        });
+        if (line) lines.push(line);
+        return lines.slice(0, maxLines);
+      }
+      function svgLines(lines, x, y, className, lineHeight = 16) {
+        return `<text class="${className}" x="${x}" y="${y}" text-anchor="middle">${lines.map((line, index) => `<tspan x="${x}" dy="${index ? lineHeight : 0}">${escapeHtml(line)}</tspan>`).join('')}</text>`;
+      }
+      function taskStyle(step) {
+        const type = clean(step.tipo);
+        if (clean(step.responsable) !== 'analitica') return 'flow-manual';
+        if (type === 'inyeccion') return 'flow-injection';
+        if (type === 'update') return 'flow-update';
+        if (type === 'transformacion') return 'flow-transform';
+        return 'flow-task';
+      }
+      function buildBpmn(process) {
+        const centerX = 650, taskX = 430, taskWidth = 440, startY = 150, gap = 36;
+        let currentY = startY;
+        const layout = process.pasos.map(step => {
+          const isGateway = clean(step.tipo) === 'validacion';
+          const isManual = clean(step.responsable) !== 'analitica';
+          if (isManual) currentY += 34;
+          const height = isGateway ? (isManual ? 136 : 104) : (isManual ? 110 : 84);
+          const item = {step, top:currentY, height, bottom:currentY + height, centerY:currentY + height / 2, isGateway};
+          currentY += height + gap + (isManual ? 34 : 0);
+          return item;
+        });
+        const finishY = currentY + 34;
+        const markerId = `arrow-${process.id}`;
+        const laneBlocks = [];
+        layout.forEach(item => {
+          const key = item.step.responsable;
+          const last = laneBlocks[laneBlocks.length - 1];
+          if (!last || last.responsable !== key) laneBlocks.push({responsable:key, first:item, last:item}); else last.last = item;
+        });
+        const lanes = laneBlocks.map((block, index) => {
+          const previous = laneBlocks[index - 1];
+          const next = laneBlocks[index + 1];
+          const top = previous ? (previous.last.bottom + block.first.top) / 2 : block.first.top - 100;
+          const bottom = next ? (block.last.bottom + next.first.top) / 2 : block.last.bottom + 34;
+          const height = bottom - top, middle = top + height / 2;
+          const isManual = clean(block.responsable) !== 'analitica';
+          const label = isManual ? block.responsable.toUpperCase() : block.responsable.toUpperCase();
+          const subtitle = '';
+          return `<rect class="lane-main ${isManual ? 'manual-lane' : ''}" x="125" y="${top}" width="1055" height="${height}"/><rect class="lane-side ${isManual ? 'manual-lane' : ''}" x="20" y="${top}" width="105" height="${height}"/><text class="lane-title" x="58" y="${middle}" text-anchor="middle" transform="rotate(-90 58 ${middle})">${escapeHtml(label)}</text>${subtitle}`;
+        }).join('');
+        const connectors = layout.map((item, index) => {
+          if (index === 0) return `<path class="flow-line" d="M ${centerX} 102 V ${item.top}" marker-end="url(#${markerId})"/>`;
+          const previous = layout[index - 1];
+          return `<path class="flow-line" d="M ${centerX} ${previous.bottom} V ${item.top}" marker-end="url(#${markerId})"/>`;
+        }).join('') + `<path class="flow-line" d="M ${centerX} ${layout.at(-1).bottom} V ${finishY - 24}" marker-end="url(#${markerId})"/>`;
+        const nodes = layout.map(item => {
+          const {step, top, height, centerY, isGateway} = item;
+          const title = splitLines(step.actividad, isGateway ? 24 : 38, 2);
+          const system = splitLines(step.sistema, 48, 1);
+          const target = `data-map-process="${process.id}" data-map-step="${escapeHtml(step.n)}"`;
+          if (isGateway) {
+            const halfW = 134;
+            return `<g class="clickable" ${target}><polygon class="flow-gateway" points="${centerX},${top} ${centerX + halfW},${centerY} ${centerX},${top + height} ${centerX - halfW},${centerY}"/>${svgLines([`Paso ${step.n} · Validación`], centerX, centerY - 23, 'task-number', 14)}${svgLines(title, centerX, centerY + 2, 'task-title', 15)}</g>`;
+          }
+          const titleY = title.length > 1 ? top + 39 : top + 44;
+          return `<g class="clickable" ${target}><rect class="${taskStyle(step)}" x="${taskX}" y="${top}" width="${taskWidth}" height="${height}" rx="10"/>${svgLines([`Paso ${step.n} · ${step.tipo}`], centerX, top + 20, 'task-number', 14)}${svgLines(title, centerX, titleY, 'task-title', 16)}${svgLines(system, centerX, top + 70, 'task-subtitle', 14)}</g>`;
+        }).join('');
+        return `<svg viewBox="0 0 1200 ${finishY + 62}" role="img" aria-label="Diagrama BPMN de ${escapeHtml(process.nombre)}"><defs><marker id="${markerId}" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#60738b"/></marker></defs>${lanes}<circle class="event-start" cx="${centerX}" cy="75" r="21"/>${svgLines(['Inicio'], centerX, 118, 'event-label', 14)}${connectors}${nodes}<circle class="event-end" cx="${centerX}" cy="${finishY}" r="21"/>${svgLines(['Fin'], centerX, finishY + 42, 'event-label', 14)}</svg>`;
+      }
+      function renderDiagrams() {
+        processMaps.innerHTML = selectedProcesses().map(process => `<article class="bpmn-diagram"><header class="bpmn-diagram-head"><div><h3>${escapeHtml(process.nombre)}</h3><p>${escapeHtml(process.descripcion)}</p></div><span class="bpmn-diagram-count">${process.pasos.length} pasos</span></header><div class="bpmn-canvas">${buildBpmn(process)}</div><div class="bpmn-legend"><span><i class="legend-event"></i>Evento</span><span><i class="legend-shape"></i>Tarea automática</span><span><i class="legend-shape legend-gateway"></i>Validación / decisión</span><span><i class="legend-shape legend-manual"></i>Intervención funcional</span></div></article>`).join('');
+        processMaps.querySelectorAll('[data-map-process]').forEach(element => element.addEventListener('click', () => {
+          selectProceso.value = element.dataset.mapProcess;
+          activeKey = `${element.dataset.mapProcess}:${element.dataset.mapStep}`;
+          updateSummary(); renderSteps(); renderDetail(); renderDiagrams(); cambiarVistaMDUU('pasos');
+          document.querySelector('.layout').scrollIntoView({behavior:'smooth',block:'start'});
+        }));
+      }
+      function openDiagramDetail(process, step, article) {
+        const panel = article.querySelector('.bpmn-node-detail');
+        panel.innerHTML = `<div class="bpmn-detail-head"><div><small>${escapeHtml(process.nombre)} · Paso ${escapeHtml(step.n)} · ${escapeHtml(step.tipo)}</small><h4>${escapeHtml(step.actividad)}</h4></div><button type="button" class="bpmn-detail-close" aria-label="Cerrar detalle">×</button></div><div class="bpmn-detail-body"><div class="bpmn-detail-block"><b>Sistema</b><p>${escapeHtml(step.sistema)}</p></div><div class="bpmn-detail-block"><b>Responsable</b><p>${escapeHtml(step.responsable)}</p></div><div class="bpmn-detail-block full"><b>Objetivo</b><p>${escapeHtml(step.resumen)}</p></div><div class="bpmn-detail-block"><b>Campos / llave de trabajo</b><p>${escapeHtml(step.campos)}</p></div><div class="bpmn-detail-block"><b>Reglas y controles</b><ul>${step.reglas.map(rule => `<li>${escapeHtml(rule)}</li>`).join('')}</ul></div></div>`;
+        panel.classList.add('open');
+        panel.querySelector('.bpmn-detail-close').onclick = () => panel.classList.remove('open');
+        activeKey = `${process.id}:${step.n}`;
+      }
+      function setDiagramZoom(article, value) {
+        const canvas = article.querySelector('.bpmn-canvas');
+        const svg = canvas.querySelector('svg');
+        const scale = Math.max(.8, Math.min(1.45, value));
+        svg.style.zoom = String(scale);
+        article.querySelector('[data-zoom-value]').textContent = `${Math.round(scale * 100)}%`;
+        canvas.dataset.zoom = String(scale);
+      }
+      function renderDiagrams() {
+        processMaps.innerHTML = selectedProcesses().map(process => `<article class="bpmn-diagram" data-process-diagram="${process.id}"><header class="bpmn-diagram-head"><div><h3>${escapeHtml(process.nombre)}</h3><p>${escapeHtml(process.descripcion)}</p></div><div class="bpmn-actions"><span class="bpmn-diagram-count">${process.pasos.length} pasos</span><button type="button" data-bpmn-action="minus" aria-label="Alejar diagrama">−</button><span class="zoom-value" data-zoom-value>110%</span><button type="button" data-bpmn-action="plus" aria-label="Acercar diagrama">+</button><button type="button" data-bpmn-action="fit">Ajustar</button></div></header><div class="bpmn-canvas" data-zoom="1.1">${buildBpmn(process)}</div><div class="bpmn-node-detail" aria-live="polite"></div><div class="bpmn-legend"><span><i class="legend-event"></i>Evento</span><span><i class="legend-shape"></i>Tarea automática</span><span><i class="legend-shape legend-gateway"></i>Validación / decisión</span><span><i class="legend-shape legend-manual"></i>Intervención funcional</span><span>Haz clic en una tarea para desplegar su detalle.</span></div></article>`).join('');
+        processMaps.querySelectorAll('[data-process-diagram]').forEach(article => {
+          setDiagramZoom(article, 1.1);
+          const process = byId(article.dataset.processDiagram);
+          article.querySelectorAll('[data-map-process]').forEach(element => element.addEventListener('click', () => {
+            const step = process.pasos.find(item => String(item.n) === element.dataset.mapStep);
+            openDiagramDetail(process, step, article);
+          }));
+          article.querySelectorAll('[data-bpmn-action]').forEach(button => button.addEventListener('click', () => {
+            const current = Number(article.querySelector('.bpmn-canvas').dataset.zoom || 1);
+            const action = button.dataset.bpmnAction;
+            setDiagramZoom(article, action === 'plus' ? current + .1 : action === 'minus' ? current - .1 : 1.1);
+          }));
+        });
+      }
+      /* Vista final: panel de detalle independiente y delegación de clics SVG. */
+      function renderDiagrams() {
+        processMaps.innerHTML = selectedProcesses().map(process => `<article class="bpmn-diagram" data-process-diagram="${process.id}"><header class="bpmn-diagram-head"><div><h3>${escapeHtml(process.nombre)}</h3><p>${escapeHtml(process.descripcion)}</p></div><div class="bpmn-actions"><span class="bpmn-diagram-count">${process.pasos.length} pasos</span><button type="button" data-bpmn-action="minus" aria-label="Alejar diagrama">−</button><span class="zoom-value" data-zoom-value>110%</span><button type="button" data-bpmn-action="plus" aria-label="Acercar diagrama">+</button><button type="button" data-bpmn-action="fit">Ajustar</button></div></header><div class="bpmn-workspace"><div class="bpmn-canvas" data-zoom="1.1">${buildBpmn(process)}</div><aside class="bpmn-node-detail open" aria-live="polite"><div class="bpmn-detail-empty"><div class="detail-icon">◈</div><strong>Detalle de la actividad</strong><span>Haz clic sobre una tarea, validación o inyección del diagrama para ver su objetivo, campos y reglas aquí.</span></div></aside></div><div class="bpmn-legend"><span><i class="legend-event"></i>Evento</span><span><i class="legend-shape"></i>Tarea automática</span><span><i class="legend-shape legend-gateway"></i>Validación / decisión</span><span><i class="legend-shape legend-manual"></i>Intervención funcional</span><span>El detalle se abre al lado derecho, sin salir del diagrama.</span></div></article>`).join('');
+        processMaps.querySelectorAll('[data-process-diagram]').forEach(article => setDiagramZoom(article, 1.1));
+        processMaps.onclick = event => {
+          const source = event.target instanceof Element ? event.target : null;
+          if (!source) return;
+          const article = source.closest('[data-process-diagram]');
+          if (!article) return;
+          const action = source.closest('[data-bpmn-action]');
+          if (action) {
+            const current = Number(article.querySelector('.bpmn-canvas').dataset.zoom || 1);
+            const mode = action.dataset.bpmnAction;
+            setDiagramZoom(article, mode === 'plus' ? current + .1 : mode === 'minus' ? current - .1 : 1.1);
+            return;
+          }
+          const node = source.closest('[data-map-step]');
+          if (!node) return;
+          const process = byId(node.dataset.mapProcess);
+          const step = process?.pasos.find(item => String(item.n) === String(node.dataset.mapStep));
+          if (process && step) openDiagramDetail(process, step, article);
+        };
+      }
+      /* Acordeón de procesos: en la vista Todos cada diagrama se abre bajo demanda. */
+      function renderDiagrams() {
+        const allProcesses = selectProceso.value === 'todos';
+        processMaps.innerHTML = selectedProcesses().map(process => `<article class="bpmn-diagram ${allProcesses ? 'collapsed' : 'expanded'}" data-process-diagram="${process.id}"><header class="bpmn-diagram-head"><div><h3>${escapeHtml(process.nombre)}</h3><p>${escapeHtml(process.descripcion)}</p></div><div class="bpmn-actions"><span class="bpmn-diagram-count">${process.pasos.length} pasos</span><button type="button" class="diagram-toggle" data-bpmn-toggle aria-expanded="${allProcesses ? 'false' : 'true'}">${allProcesses ? 'Desplegar diagrama' : 'Ocultar diagrama'}</button><button type="button" data-bpmn-action="minus" aria-label="Alejar diagrama">−</button><span class="zoom-value" data-zoom-value>110%</span><button type="button" data-bpmn-action="plus" aria-label="Acercar diagrama">+</button><button type="button" data-bpmn-action="fit">Ajustar</button></div></header><div class="bpmn-workspace"><div class="bpmn-canvas" data-zoom="1.1">${buildBpmn(process)}</div><aside class="bpmn-node-detail open" aria-live="polite"><div class="bpmn-detail-empty"><div class="detail-icon">◈</div><strong>Detalle de la actividad</strong><span>Haz clic sobre una tarea, validación o inyección del diagrama para ver su objetivo, campos y reglas aquí.</span></div></aside></div><div class="bpmn-legend"><span><i class="legend-event"></i>Evento</span><span><i class="legend-shape"></i>Tarea automática</span><span><i class="legend-shape legend-gateway"></i>Validación / decisión</span><span><i class="legend-shape legend-manual"></i>Intervención funcional</span><span>Haz clic en una actividad para desplegar su detalle.</span></div></article>`).join('');
+        processMaps.querySelectorAll('[data-process-diagram]').forEach(article => setDiagramZoom(article, 1.1));
+        processMaps.onclick = event => {
+          const source = event.target instanceof Element ? event.target : null;
+          if (!source) return;
+          const article = source.closest('[data-process-diagram]');
+          if (!article) return;
+          const toggle = source.closest('[data-bpmn-toggle]');
+          if (toggle) {
+            const willOpen = article.classList.contains('collapsed');
+            article.classList.toggle('collapsed', !willOpen);
+            article.classList.toggle('expanded', willOpen);
+            toggle.textContent = willOpen ? 'Ocultar diagrama' : 'Desplegar diagrama';
+            toggle.setAttribute('aria-expanded', String(willOpen));
+            return;
+          }
+          const action = source.closest('[data-bpmn-action]');
+          if (action) {
+            const current = Number(article.querySelector('.bpmn-canvas').dataset.zoom || 1);
+            const mode = action.dataset.bpmnAction;
+            setDiagramZoom(article, mode === 'plus' ? current + .1 : mode === 'minus' ? current - .1 : 1.1);
+            return;
+          }
+          const node = source.closest('[data-map-step]');
+          if (!node) return;
+          const process = byId(node.dataset.mapProcess);
+          const step = process?.pasos.find(item => String(item.n) === String(node.dataset.mapStep));
+          if (process && step) openDiagramDetail(process, step, article);
+        };
+      }
+      /* Vista de pasos agrupada por proceso. */
+      function renderSteps() {
+        const query = clean(searchFilter.value);
+        const type = typeFilter.value;
+        const groups = selectedProcesses().map(process => ({
+          process,
+          steps: process.pasos.filter(step => {
+            const matchesType = type === 'Todos' || step.tipo === type;
+            const matchesQuery = !query || clean([process.nombre, step.actividad, step.resumen, step.sistema, step.campos, step.responsable].join(' ')).includes(query);
+            return matchesType && matchesQuery;
+          })
+        })).filter(group => group.steps.length);
+        list.innerHTML = groups.length ? groups.map(({process, steps}) => `<section class="process-step-group"><header class="process-step-heading"><h3>${escapeHtml(process.nombre)}</h3><span>${steps.length} paso${steps.length === 1 ? '' : 's'}</span></header><div class="list">${steps.map(step => `<article class="step ${stepKey(process, step) === activeKey ? 'active' : ''}" data-process="${process.id}" data-step="${step.n}" tabindex="0"><div class="step-top"><div><h3>${escapeHtml(step.actividad)}</h3><p>${escapeHtml(step.resumen)}</p></div><span class="tag ${tagClass(step.tipo)}">${escapeHtml(step.tipo)}</span></div></article>`).join('')}</div></section>`).join('') : '<div class="empty">No se encontraron pasos con este filtro.</div>';
+        list.querySelectorAll('.step').forEach(card => {
+          const open = () => { activeKey = `${card.dataset.process}:${card.dataset.step}`; renderSteps(); renderDetail(); };
+          card.onclick = open;
+          card.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } };
+        });
+      }
+      /* Al hacer clic directamente en la tarjeta se abre o se cierra el diagrama. */
+      function renderDiagrams() {
+        const allProcesses = selectProceso.value === 'todos';
+        processMaps.innerHTML = selectedProcesses().map(process => `<article class="bpmn-diagram ${allProcesses ? 'collapsed' : 'expanded'}" data-process-diagram="${process.id}"><header class="bpmn-diagram-head" role="button" tabindex="0" aria-expanded="${allProcesses ? 'false' : 'true'}"><div><h3>${escapeHtml(process.nombre)}</h3><p>${escapeHtml(process.descripcion)}</p></div><div class="bpmn-actions"><span class="bpmn-diagram-count">${process.pasos.length} pasos</span><button type="button" data-bpmn-action="minus" aria-label="Alejar diagrama">−</button><span class="zoom-value" data-zoom-value>110%</span><button type="button" data-bpmn-action="plus" aria-label="Acercar diagrama">+</button><button type="button" data-bpmn-action="fit">Ajustar</button></div>${allProcesses ? '<span class="process-help">Haz clic en esta tarjeta para desplegar el diagrama BPMN.</span>' : ''}</header><div class="bpmn-workspace"><div class="bpmn-canvas" data-zoom="1.1">${buildBpmn(process)}</div><aside class="bpmn-node-detail open" aria-live="polite"><div class="bpmn-detail-empty"><div class="detail-icon">◈</div><strong>Detalle de la actividad</strong><span>Haz clic sobre una tarea, validación o inyección para ver su información aquí.</span></div></aside></div><div class="bpmn-legend"><span><i class="legend-event"></i>Evento</span><span><i class="legend-shape"></i>Tarea automática</span><span><i class="legend-shape legend-gateway"></i>Validación / decisión</span><span><i class="legend-shape legend-manual"></i>Intervención funcional</span></div></article>`).join('');
+        processMaps.querySelectorAll('[data-process-diagram]').forEach(article => {
+          setDiagramZoom(article, 1.1);
+          const header = article.querySelector('.bpmn-diagram-head');
+          const toggle = () => {
+            const opening = article.classList.contains('collapsed');
+            article.classList.toggle('collapsed', !opening);
+            article.classList.toggle('expanded', opening);
+            header.setAttribute('aria-expanded', String(opening));
+          };
+          header.onclick = event => { if (!event.target.closest('[data-bpmn-action]')) toggle(); };
+          header.onkeydown = event => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('[data-bpmn-action]')) { event.preventDefault(); toggle(); } };
+        });
+        processMaps.onclick = event => {
+          const source = event.target instanceof Element ? event.target : null;
+          if (!source) return;
+          const article = source.closest('[data-process-diagram]');
+          if (!article) return;
+          const action = source.closest('[data-bpmn-action]');
+          if (action) {
+            const current = Number(article.querySelector('.bpmn-canvas').dataset.zoom || 1);
+            const mode = action.dataset.bpmnAction;
+            setDiagramZoom(article, mode === 'plus' ? current + .1 : mode === 'minus' ? current - .1 : 1.1);
+            return;
+          }
+          const node = source.closest('[data-map-step]');
+          if (!node) return;
+          const process = byId(node.dataset.mapProcess);
+          const step = process?.pasos.find(item => String(item.n) === String(node.dataset.mapStep));
+          if (process && step) openDiagramDetail(process, step, article);
+        };
+      }
+      /* Interaccion final: acordeones por proceso y detalle bajo demanda. */
+      function openDiagramDetail(process, step, article) {
+        const panel = article.querySelector('.bpmn-node-detail');
+        const workspace = article.querySelector('.bpmn-workspace');
+        if (!panel || !workspace) return;
+        panel.innerHTML = `<div class="bpmn-detail-head"><div><small>${escapeHtml(process.nombre)} - Paso ${escapeHtml(step.n)} - ${escapeHtml(step.tipo)}</small><h4>${escapeHtml(step.actividad)}</h4></div><button type="button" class="bpmn-detail-close" aria-label="Cerrar detalle">x</button></div><div class="bpmn-detail-body"><div class="bpmn-detail-block"><b>Sistema</b><p>${escapeHtml(step.sistema)}</p></div><div class="bpmn-detail-block"><b>Responsable</b><p>${escapeHtml(step.responsable)}</p></div><div class="bpmn-detail-block full"><b>Objetivo</b><p>${escapeHtml(step.resumen)}</p></div><div class="bpmn-detail-block"><b>Campos / llave de trabajo</b><p>${escapeHtml(step.campos)}</p></div><div class="bpmn-detail-block"><b>Reglas y controles</b><ul>${step.reglas.map(rule => `<li>${escapeHtml(rule)}</li>`).join('')}</ul></div></div>`;
+        workspace.classList.add('has-detail');
+        panel.classList.add('open');
+        panel.querySelector('.bpmn-detail-close').onclick = () => {
+          panel.classList.remove('open');
+          workspace.classList.remove('has-detail');
+        };
+        activeKey = `${process.id}:${step.n}`;
+      }
+
+      function renderSteps() {
+        const query = clean(searchFilter.value);
+        const type = typeFilter.value;
+        const allProcesses = selectProceso.value === 'todos';
+        const groups = selectedProcesses().map(process => ({
+          process,
+          steps: process.pasos.filter(step => {
+            const matchesType = type === 'Todos' || step.tipo === type;
+            const matchesQuery = !query || clean([process.nombre, step.actividad, step.resumen, step.sistema, step.campos, step.responsable].join(' ')).includes(query);
+            return matchesType && matchesQuery;
+          })
+        })).filter(group => group.steps.length);
+
+        list.innerHTML = groups.length ? groups.map(({process, steps}) => {
+          const isExpanded = !allProcesses || expandedStepGroups.has(process.id);
+          return `<section class="process-step-group ${isExpanded ? 'expanded' : 'collapsed'}" data-steps-process="${process.id}"><header class="process-step-heading" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}"><h3>${escapeHtml(process.nombre)}</h3><span>${steps.length} paso${steps.length === 1 ? '' : 's'}</span>${allProcesses ? '<span class="step-group-help">Haz clic para ver los pasos</span>' : ''}</header><div class="process-step-list">${steps.map(step => `<article class="step ${stepKey(process, step) === activeKey ? 'active' : ''}" data-process="${process.id}" data-step="${step.n}" tabindex="0"><div class="step-top"><div><h3>${escapeHtml(step.actividad)}</h3><p>${escapeHtml(step.resumen)}</p></div><span class="tag ${tagClass(step.tipo)}">${escapeHtml(step.tipo)}</span></div></article>`).join('')}</div></section>`;
+        }).join('') : '<div class="empty">No se encontraron pasos con este filtro.</div>';
+
+        list.querySelectorAll('[data-steps-process]').forEach(group => {
+          const heading = group.querySelector('.process-step-heading');
+          const toggle = () => {
+            const opening = group.classList.contains('collapsed');
+            group.classList.toggle('collapsed', !opening);
+            group.classList.toggle('expanded', opening);
+            if (opening) expandedStepGroups.add(group.dataset.stepsProcess); else expandedStepGroups.delete(group.dataset.stepsProcess);
+            heading.setAttribute('aria-expanded', String(opening));
+          };
+          heading.onclick = event => { if (!event.target.closest('.step')) toggle(); };
+          heading.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); } };
+        });
+        list.querySelectorAll('.step').forEach(card => {
+          const open = () => { expandedStepGroups.add(card.dataset.process); activeKey = `${card.dataset.process}:${card.dataset.step}`; renderSteps(); renderDetail(); };
+          card.onclick = open;
+          card.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } };
+        });
+      }
+
+      function renderDiagrams() {
+        const allProcesses = selectProceso.value === 'todos';
+        processMaps.innerHTML = selectedProcesses().map(process => `<article class="bpmn-diagram ${allProcesses ? 'collapsed' : 'expanded'}" data-process-diagram="${process.id}"><header class="bpmn-diagram-head" role="button" tabindex="0" aria-expanded="${allProcesses ? 'false' : 'true'}"><div><h3>${escapeHtml(process.nombre)}</h3><p>${escapeHtml(process.descripcion)}</p></div><div class="bpmn-actions"><span class="bpmn-diagram-count">${process.pasos.length} pasos</span><button type="button" data-bpmn-action="minus" aria-label="Alejar diagrama">-</button><span class="zoom-value" data-zoom-value>110%</span><button type="button" data-bpmn-action="plus" aria-label="Acercar diagrama">+</button><button type="button" data-bpmn-action="fit">Ajustar</button></div>${allProcesses ? '<span class="process-help">Haz clic en esta tarjeta para desplegar el diagrama BPMN.</span>' : ''}</header><div class="bpmn-workspace"><div class="bpmn-canvas" data-zoom="1.1">${buildBpmn(process)}</div><aside class="bpmn-node-detail" aria-live="polite"></aside></div><div class="bpmn-legend"><span><i class="legend-event"></i>Evento</span><span><i class="legend-shape"></i>Tarea automatica</span><span><i class="legend-shape legend-gateway"></i>Validacion / decision</span><span><i class="legend-shape legend-manual"></i>Intervencion funcional</span><span>Haz clic en una actividad para ver su detalle.</span></div></article>`).join('');
+
+        processMaps.querySelectorAll('[data-process-diagram]').forEach(article => {
+          setDiagramZoom(article, 1.1);
+          const header = article.querySelector('.bpmn-diagram-head');
+          const toggle = () => {
+            const opening = article.classList.contains('collapsed');
+            article.classList.toggle('collapsed', !opening);
+            article.classList.toggle('expanded', opening);
+            header.setAttribute('aria-expanded', String(opening));
+          };
+          header.onclick = event => { if (!event.target.closest('[data-bpmn-action]')) toggle(); };
+          header.onkeydown = event => { if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('[data-bpmn-action]')) { event.preventDefault(); toggle(); } };
+        });
+
+        processMaps.onclick = event => {
+          const source = event.target instanceof Element ? event.target : null;
+          if (!source) return;
+          const article = source.closest('[data-process-diagram]');
+          if (!article) return;
+          const action = source.closest('[data-bpmn-action]');
+          if (action) {
+            const current = Number(article.querySelector('.bpmn-canvas').dataset.zoom || 1);
+            const mode = action.dataset.bpmnAction;
+            setDiagramZoom(article, mode === 'plus' ? current + .1 : mode === 'minus' ? current - .1 : 1.1);
+            return;
+          }
+          const node = source.closest('[data-map-step]');
+          if (!node) return;
+          const process = byId(node.dataset.mapProcess);
+          const step = process?.pasos.find(item => String(item.n) === String(node.dataset.mapStep));
+          if (process && step) openDiagramDetail(process, step, article);
+        };
+      }
+
+      const stepsView = document.getElementById('vistaPasos');
+      const diagramView = document.getElementById('vistaDiagrama');
+      const stepsButton = document.getElementById('btnPasos');
+      const diagramButton = document.getElementById('btnDiagrama');
+      function cambiarVistaMDUU(view) {
+        const isSteps = view === 'pasos';
+        stepsView.classList.toggle('hidden', !isSteps); diagramView.classList.toggle('hidden', isSteps);
+        stepsButton.classList.toggle('active', isSteps); diagramButton.classList.toggle('active', !isSteps);
+      }
+      stepsButton.onclick = () => cambiarVistaMDUU('pasos');
+      diagramButton.onclick = () => cambiarVistaMDUU('diagrama');
+      selectProceso.onchange = () => {
+        const selected = selectedProcesses()[0];
+        activeKey = `${selected.id}:${selected.pasos[0].n}`;
+        updateSummary(); renderSteps(); renderDetail(); renderDiagrams();
+      };
+      typeFilter.onchange = renderSteps;
+      searchFilter.oninput = renderSteps;
+      updateSummary(); renderSteps(); renderDetail(); renderDiagrams();
+    })();
+  </script>
+</body>
+</html>
