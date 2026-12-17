@@ -1,0 +1,14 @@
+# Archivos temporales y del sistema
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Archivos de editores
+.vscode/
+.idea/
+*.tmp
+*.bak
+*~
+
+# Registros locales
+*.log
