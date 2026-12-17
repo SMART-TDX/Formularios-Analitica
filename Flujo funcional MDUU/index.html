@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Flujo funcional MDUU</title>
+  <meta name="description" content="Guía visual de los procesos funcionales de Smart Online en SmartGo.">
+  <meta name="theme-color" content="#8b171e">
+  <title>Flujo Funcional Smart Online en SmartGo</title>
   <style>
     :root{--vino:#8b171e;--vino-osc:#591016;--rojo:#c12831;--azul:#204b78;--azul-suave:#eaf2fb;--verde:#0a7d47;--ambar:#ae6a00;--fondo:#f6f7f9;--texto:#182235;--muted:#667085;--borde:#dbe1ea;--blanco:#fff}
     *{box-sizing:border-box} body{margin:0;background:var(--fondo);font-family:Segoe UI,Arial,sans-serif;color:var(--texto)}
@@ -52,10 +54,10 @@
   <header><h1>Flujo Funcional Administración Proceso Smart Online en SmartGo</h1></header>
   <main>
     <nav class="view-switch" aria-label="Cambiar vista"><button id="btnPasos" class="active" type="button">Vista de pasos</button><button id="btnDiagrama" type="button">Vista de diagrama de flujo</button></nav>
-    <section class="process-control" aria-label="Selector de procesos"><strong>Proceso a visualizar</strong><select id="proceso"><option value="todos">Todos los procesos</option><option value="persona">Actualización persona general</option><option value="admisiones">Actualización admisiones</option><option value="contratos">Actualización contratos</option></select><span class="process-help">Selecciona un proceso o consolida los tres en una sola vista.</span></section>
-    <section id="vistaDiagrama" class="flowchart view hidden" aria-label="Diagrama de flujo del proceso MDUU">
+    <section class="process-control" aria-label="Selector de procesos"><strong>Proceso a visualizar</strong><select id="proceso"><option value="todos">Todos los procesos</option><option value="persona">Actualización persona general</option><option value="admisiones">Actualización admisiones</option><option value="contratos">Actualización contratos</option><option value="cofae">Proceso COFAE</option><option value="sac">Proceso SAC</option><option value="comercial">Proceso Comercial</option><option value="academico">Proceso Académico</option><option value="factura-cartera">Proceso Facturación y Cartera</option><option value="juridico">Proceso Jurídico</option></select><span class="process-help">Selecciona un proceso o consolida los procesos en una sola vista.</span></section>
+    <section id="vistaDiagrama" class="flowchart view hidden" aria-label="Diagrama de flujo funcional de Smart Online">
       <h2>Diagrama de flujo funcional</h2>
-      <p>El diagrama se actualiza con el proceso seleccionado. Puedes revisar uno a uno o los tres procesos juntos.</p>
+      <p>El diagrama se actualiza con el proceso seleccionado. Puedes revisar cada proceso por separado o consolidarlos en una sola vista.</p>
       <div id="diagramasProcesos" class="process-maps" aria-live="polite"></div>
       <div class="flowchart-canvas">
         <svg class="legacy-flow" viewBox="0 0 1020 1440" role="img" aria-label="Diagrama de flujo de creación de estudiante y titular MDUU">
@@ -380,6 +382,108 @@
             {n:'16',tipo:'Inyección',sistema:'Banner',responsable:'Analítica',actividad:'Generar cargo',resumen:'Ejecutar la automatización para generar el cargo del contrato.',campos:'Módulo TSAAREV',reglas:['Revisar el resultado en TSAAREV.']},
             {n:'17',tipo:'Update',sistema:'Banner',responsable:'Matrícula y Cartera',actividad:'Ejecutar dispersión de pagos',resumen:'Dispersar los pagos posteriores a la generación del cargo.',campos:'Proceso Univ',reglas:['Actividad sensible: confirmar antes de ejecutar.']},
             {n:'18',tipo:'Inyección',sistema:'Banner',responsable:'Analítica',actividad:'Desplegar plan de pagos',resumen:'Ejecutar la automatización final para mostrar el plan de pagos.',campos:'Plan de pagos',reglas:['Verificar la información financiera en TSAAREV.']}
+          ]
+        },
+        {
+          id: 'cofae',
+          nombre: 'Proceso COFAE',
+          descripcion: 'Gestión de retenciones, acuerdos, poblaciones, boletos y horas de clase para Smart Online.',
+          pasos: [
+            {n:'1',tipo:'Validación',sistema:'Banner',responsable:'COFAE',actividad:'Retención manual',resumen:'Validar el estado de cuenta y aplicar el bloqueo correspondiente por mora.',campos:'SOAHOLD, estado de cuenta, comentario',reglas:['Generar el bloqueo por mora en SOAHOLD.','Registrar el comentario de la gestión.']},
+            {n:'2',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Cláusula penal',resumen:'Validar el estado de cuenta y generar el boleto asociado a la cláusula penal.',campos:'Estado de cuenta, valor del 25%, boleto, comentario',reglas:['El valor del boleto corresponde al 25% de la cláusula penal.','Registrar el comentario de la gestión.']},
+            {n:'3',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Cláusula especial',resumen:'Validar la cuenta y generar el boleto que corresponda a la cláusula especial.',campos:'Estado de cuenta, valor de cláusula, boleto, comentario',reglas:['Validar la condición aplicable antes de generar el boleto.','Registrar el comentario de la gestión.']},
+            {n:'4',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Descuento',resumen:'Validar el estado de cuenta y generar el boleto para aplicar el descuento.',campos:'Estado de cuenta, descuento, boleto, comentario',reglas:['Aplicar únicamente el descuento autorizado.','Registrar el comentario de la gestión.']},
+            {n:'5',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Pronto pago',resumen:'Validar la cuenta y generar el boleto con el beneficio de pronto pago.',campos:'Estado de cuenta, beneficio de pronto pago, boleto, comentario',reglas:['Confirmar que el beneficio de pronto pago esté vigente.','Registrar el comentario de la gestión.']},
+            {n:'6',tipo:'Update',sistema:'Banner',responsable:'COFAE',actividad:'Repactación',resumen:'Simular, preautorizar y autorizar una repactación de acuerdo con la validación de la cuenta.',campos:'TVISIMU, TVASIMP, TVASIMU, comentario',reglas:['Validar el estado de cuenta antes de iniciar.','Ejecutar en orden: simulación, preautorización y autorización.','Registrar el comentario de la gestión.']},
+            {n:'7',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Pago acuerdo',resumen:'Validar la cuenta y generar el boleto asociado al acuerdo de pago.',campos:'Estado de cuenta, valor acordado, boleto, comentario',reglas:['Confirmar las condiciones del acuerdo antes de generar el boleto.','Registrar el comentario de la gestión.']},
+            {n:'8',tipo:'Update',sistema:'Banner',responsable:'COFAE',actividad:'Ampliación',resumen:'Validar el estado de cuenta, cumplimiento del acuerdo y pagos antes de extender el contrato.',campos:'TZACONS, estado de cuenta, acuerdo, comentario',reglas:['Validar el comentario y los pagos realizados.','Generar la ampliación en TZACONS.']},
+            {n:'9',tipo:'Update',sistema:'Banner',responsable:'COFAE',actividad:'Liberación de retención manual',resumen:'Confirmar el pago de la obligación y liberar la retención aplicada.',campos:'SOAHOLD, estado de cuenta, comentario',reglas:['Liberar el bloqueo en SOAHOLD únicamente cuando la obligación esté pagada.','Registrar el comentario de la gestión.']},
+            {n:'10',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Creación de población automática',resumen:'Crear una población desde la aplicación y cargar el archivo previamente generado.',campos:'Aplicación, selección, IDs de población, parámetros, archivo plano',reglas:['Cargar el archivo con los IDs de la población.','Configurar los parámetros y verificar la salida del archivo plano.']},
+            {n:'11',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Creación de población manual',resumen:'Crear una población mediante el cargue manual de los IDs requeridos.',campos:'GLAEXTR, aplicación, selección, IDs',reglas:['Cargar manualmente los IDs de la población en GLAEXTR.']},
+            {n:'12',tipo:'Update',sistema:'Banner',responsable:'COFAE',actividad:'Retención automática',resumen:'Configurar la regla y los parámetros para generar la retención automática.',campos:'Regla de retención, parámetros, archivo plano',reglas:['Validar el tipo de regla antes de ejecutar.','Configurar lineamientos y parámetros.','Verificar la salida del archivo plano.']},
+            {n:'13',tipo:'Inyección',sistema:'Banner',responsable:'COFAE',actividad:'Generación de boletos masivos',resumen:'Ejecutar la generación masiva de boletos para la población definida.',campos:'Población, parámetros, proceso de boletos, archivo plano',reglas:['Configurar los parámetros de generación.','Validar la salida del archivo plano.']},
+            {n:'14',tipo:'Update',sistema:'Banner',responsable:'COFAE',actividad:'Activación de horas de clase',resumen:'Validar el estado de cuenta y liberar las horas de clase del contrato.',campos:'TZACONS, estado de cuenta, comentario',reglas:['El contrato debe estar a paz y salvo según el comentario registrado.','Liberar las horas de clase en TZACONS.']}
+          ]
+        },
+        {
+          id: 'sac',
+          nombre: 'Proceso SAC',
+          descripcion: 'Gestión de servicio al cliente para ajustes contractuales, financieros y académicos en Smart Online.',
+          pasos: [
+            {n:'1',tipo:'Validación',sistema:'Banner',responsable:'SAC',actividad:'Validación de datos',resumen:'Corroborar que la información cargada en Banner sea correcta y corresponda al programa adquirido.',campos:'TZACONS, SPAIDEN, SAAADMS, programa',reglas:['Validar la información contractual, personal y de admisión antes de continuar.']},
+            {n:'2',tipo:'Consulta',sistema:'Banner',responsable:'SAC',actividad:'Estado de cuenta',resumen:'Consultar el plan de pagos adquirido para soportar los trámites solicitados.',campos:'TZAAREV, plan de pagos',reglas:['La consulta debe reflejar el estado actual del contrato.']},
+            {n:'3',tipo:'Inyección',sistema:'Banner',responsable:'SAC',actividad:'Boleto de pago',resumen:'Generar el boleto de pago por servicios ocasionales o cláusula penal.',campos:'TZABPAP, TZAPAOR, boleto',reglas:['Validar el concepto antes de generar el boleto.']},
+            {n:'4',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Observaciones financieras',resumen:'Registrar los comentarios de acuerdo con la gestión realizada.',campos:'TGACOMC, comentario',reglas:['El comentario debe describir la gestión realizada por SAC.']},
+            {n:'5',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Activación de horas de clase',resumen:'Validar el estado de cuenta y liberar las horas de clase cuando el cliente esté al día.',campos:'TZACONS, estado de cuenta',reglas:['El cliente debe estar al día o a paz y salvo antes de la liberación.']},
+            {n:'6',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Ampliación de contrato',resumen:'Generar la ampliación del contrato solicitada.',campos:'TZACONS',reglas:['Registrar la ampliación en el contrato correcto.']},
+            {n:'7',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Cambio de idioma',resumen:'Actualizar el idioma del contrato y bloquear el idioma anterior.',campos:'TZACONS, SOAHOLD',reglas:['Aplicar el bloqueo correspondiente al idioma anterior.']},
+            {n:'8',tipo:'Inyección',sistema:'Banner',responsable:'SAC',actividad:'Cambio de beneficiario',resumen:'Crear el nuevo estudiante y asignarlo al contrato como beneficiario.',campos:'SPAIDEN, TZACONS, SAAADMS, SAADCRV, decisión 35',reglas:['Crear el estudiante antes de asignarlo al contrato.','Aplicar la decisión 35 en SAADCRV.']},
+            {n:'9',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Repetición de nivel',resumen:'Cargar el nuevo programa para un estudiante que desea repetir un nivel.',campos:'TZACONS, programa',reglas:['El trámite aplica al mismo estudiante.']},
+            {n:'10',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Cambio de modalidad',resumen:'Actualizar la modalidad del estudiante y verificar que el pago esté completo.',campos:'TZACONS, TZAAREV',reglas:['Validar el pago total antes de aplicar el cambio.']},
+            {n:'11',tipo:'Validación',sistema:'Banner',responsable:'SAC',actividad:'Retención manual',resumen:'Validar el estado de cuenta, bloquear por mora y registrar comentario.',campos:'SOAHOLD, estado de cuenta, comentario',reglas:['Generar el bloqueo por mora en SOAHOLD.','Registrar el comentario de la gestión.']},
+            {n:'12',tipo:'Inyección',sistema:'Banner',responsable:'SAC',actividad:'Creación de estudiante',resumen:'Crear el ID del estudiante requerido para el trámite.',campos:'GOAMTCH, ID de estudiante',reglas:['Evitar duplicidades antes de crear el ID.']},
+            {n:'13',tipo:'Update',sistema:'Banner',responsable:'SAC',actividad:'Asignar plan de estudios',resumen:'Asignar el plan de estudios correspondiente al estudiante.',campos:'SMARQCM, plan de estudios',reglas:['Verificar que el plan corresponda al programa adquirido.']}
+          ]
+        },
+        {
+          id: 'comercial',
+          nombre: 'Proceso Comercial',
+          descripcion: 'Validación de información comercial del titular, beneficiario y cotización.',
+          pasos: [
+            {n:'1',tipo:'Validación',sistema:'Banner / Salesforce',responsable:'Comercial',actividad:'Revisión de datos del titular',resumen:'Comparar los datos del titular registrados en Banner contra Salesforce.',campos:'TZACONS, SPAIDEN, datos del titular Salesforce',reglas:['Corroborar que los datos coincidan en ambos sistemas.']},
+            {n:'2',tipo:'Validación',sistema:'Banner / Salesforce',responsable:'Comercial',actividad:'Revisión de datos del beneficiario',resumen:'Comparar los datos del beneficiario registrados en Banner contra Salesforce.',campos:'TZACONS, SPAIDEN, datos del beneficiario Salesforce',reglas:['Corroborar que los datos coincidan en ambos sistemas.']},
+            {n:'3',tipo:'Consulta',sistema:'Banner / Salesforce / Credyty',responsable:'Comercial',actividad:'Datos de la cotización',resumen:'Revisar la información de la cotización, sus valores y la referencia de crédito.',campos:'TZACONS, SPAIDEN, Salesforce, Credyty',reglas:['Validar la consistencia entre Banner, Salesforce y Credyty.']}
+          ]
+        },
+        {
+          id: 'academico',
+          nombre: 'Proceso Académico',
+          descripcion: 'Configuración académica de estudiantes, cursos, NRCs, horarios e integración de notas.',
+          pasos: [
+            {n:'1',tipo:'Inyección',sistema:'Banner',responsable:'Académico',actividad:'Creación del estudiante en SPAIDEN',resumen:'Validar la información de matrícula y crear el usuario.',campos:'SPAIDEN, matrícula',reglas:['Crear el estudiante únicamente después de validar la matrícula.']},
+            {n:'2',tipo:'Update',sistema:'Banner',responsable:'IT',actividad:'Creación de correo CEIN',resumen:'Gestionar la solicitud y creación del correo institucional en Banner.',campos:'SPAIDEN, correo institucional',reglas:['La creación requiere gestión del área de IT.']},
+            {n:'3',tipo:'Inyección',sistema:'Brightspace',responsable:'Smart Online',actividad:'Creación de plantilla de cursos / Curso Master',resumen:'Preparar la configuración base de los cursos en Brightspace.',campos:'Curso Master, configuración Brightspace',reglas:['Debe existir una configuración previa en Brightspace.']},
+            {n:'4',tipo:'Update',sistema:'Integración Banner / Brightspace',responsable:'Smart Online',actividad:'Configuración de NRCs',resumen:'Crear los NRCs a partir de los cursos disponibles en Brightspace.',campos:'SSASECT, cursos Brightspace, NRCs',reglas:['Los cursos deben estar creados antes de configurar los NRCs.']},
+            {n:'5',tipo:'Inyección',sistema:'Banner',responsable:'Smart Online',actividad:'Inscripción de estudiantes a los NRCs',resumen:'Matricular estudiantes y docentes en los NRCs correspondientes.',campos:'SFAREGS, estudiantes, docentes, NRCs',reglas:['Verificar la asignación de cada estudiante y docente.']},
+            {n:'6',tipo:'Update',sistema:'Correo / Brightspace',responsable:'Smart Online',actividad:'Contacto a estudiantes',resumen:'Contactar a los estudiantes para que ingresen al autoservicio, programador y plataforma.',campos:'Correo, autoservicio, Brightspace',reglas:['Compartir las instrucciones de acceso al estudiante.']},
+            {n:'7',tipo:'Update',sistema:'Banner',responsable:'Smart Online',actividad:'Configuración de salones',resumen:'Configurar los salones requeridos para la operación académica.',campos:'SZACHED, SLARDEF, SSAEXCL',reglas:['Verificar disponibilidad y definición de cada salón.']},
+            {n:'8',tipo:'Update',sistema:'Banner',responsable:'Smart Online',actividad:'Configuración de horarios',resumen:'Configurar los horarios docentes para permitir la inscripción a clases.',campos:'SZADAFH, SZAGDDO, SLARDEF',reglas:['Los horarios deben permitir la inscripción de estudiantes.']},
+            {n:'9',tipo:'Update',sistema:'Banner',responsable:'Smart Online',actividad:'Configuración de inscripciones',resumen:'Configurar niveles mediante la ejecución del CAPP.',campos:'SMARQCM, CAPP, niveles',reglas:['Validar la configuración de cada nivel.']},
+            {n:'10',tipo:'Update',sistema:'Integración Banner / Brightspace',responsable:'Smart Online',actividad:'Configuración de notas',resumen:'Configurar las notas que se transmitirán por la integración.',campos:'SHAGCOM, notas',reglas:['Verificar que la integración reciba la configuración correcta.']}
+          ]
+        },
+        {
+          id: 'factura-cartera',
+          nombre: 'Proceso Facturación y Cartera',
+          descripcion: 'Verificación contractual, aplicación de pagos, facturación, notas crédito y servicios ocasionales.',
+          pasos: [
+            {n:'1',tipo:'Validación',sistema:'Banner',responsable:'Facturación',actividad:'Verificación de información',resumen:'Corroborar que la información contractual y la cuota inicial estén correctas.',campos:'TZACONS, valor de cuota inicial',reglas:['Validar la información antes de aplicar pagos o facturar.']},
+            {n:'2',tipo:'Update',sistema:'Banner',responsable:'Cartera',actividad:'Aplicación de pago de cuota inicial',resumen:'Validar soporte e ingreso del pago antes de aplicar la dispersión bancaria.',campos:'Soporte de pago, cuentas Smart, dispersión de bancos',reglas:['Aplicar únicamente pagos confirmados.']},
+            {n:'3',tipo:'Inyección',sistema:'Seven',responsable:'Facturación',actividad:'Facturación en Seven',resumen:'Generar planos de facturas y clientes y cargarlos en Seven.',campos:'Matrícula, descuentos, plan de pagos, facturas, clientes',reglas:['Aplica después de radicar matrícula y configurar el plan de pagos.']},
+            {n:'4',tipo:'Validación',sistema:'Taxxa',responsable:'Facturación',actividad:'Facturación en Taxxa',resumen:'Validar que la carga se haya realizado correctamente en Taxxa.',campos:'Carga Taxxa',reglas:['Confirmar la carga correcta en el sistema.']},
+            {n:'5',tipo:'Update',sistema:'Banner',responsable:'Cartera',actividad:'Aplicación de pagos',resumen:'Ejecutar la aplicación de pagos mediante las dispersiones UNIV y ASO.',campos:'Dispersión de pagos UNIV - ASO',reglas:['Verificar el resultado de la dispersión.']},
+            {n:'6',tipo:'Inyección',sistema:'Banner',responsable:'Facturación y Cartera',actividad:'Nota crédito en Banner',resumen:'Generar nota crédito de acuerdo con la negociación reportada por las áreas solicitantes.',campos:'Negociación, nota crédito Banner',reglas:['Soportar la negociación reportada por SAC, COFAE o Jurídico.']},
+            {n:'7',tipo:'Inyección',sistema:'Seven',responsable:'Facturación y Cartera',actividad:'Nota crédito en Seven',resumen:'Generar la nota crédito correspondiente en Seven.',campos:'Negociación, nota crédito Seven',reglas:['Mantener consistencia con la nota crédito de Banner.']},
+            {n:'8',tipo:'Inyección',sistema:'Banner',responsable:'Facturación',actividad:'Servicios ocasionales',resumen:'Asignar el código de detalle del servicio ocasional y generar el boleto de pago.',campos:'Código de detalle, boleto de pago',reglas:['La solicitud puede provenir de Académica, SAC o Comercial.']},
+            {n:'9',tipo:'Update',sistema:'Banner',responsable:'Cartera',actividad:'Certificados',resumen:'Validar valores, pagos y negociaciones para emitir paz y salvo y estado de cuenta.',campos:'Contrato, pagos, negociaciones, certificado',reglas:['Confirmar las condiciones financieras antes de emitir el certificado.']}
+          ]
+        },
+        {
+          id: 'juridico',
+          nombre: 'Proceso Jurídico',
+          descripcion: 'Gestión jurídica y de cobranza para acuerdos, boletos, retenciones y poblaciones.',
+          pasos: [
+            {n:'1',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Cláusula penal',resumen:'Generar boletos por cláusula penal y gastos de cobranza después de validar la cuenta.',campos:'Estado de cuenta, boleto 25%, honorarios, IVA, comentario',reglas:['Registrar el comentario de la gestión.']},
+            {n:'2',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Pago total',resumen:'Generar boletos por pago total y gastos de cobranza.',campos:'Estado de cuenta, boleto 35%, honorarios, IVA, comentario',reglas:['Registrar el comentario de la gestión.']},
+            {n:'3',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Welcome back',resumen:'Generar boletos por el valor de Welcome back y gastos de cobranza.',campos:'Estado de cuenta, boleto 20%, honorarios, IVA, comentario',reglas:['Registrar el comentario de la gestión.']},
+            {n:'4',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Cláusula especial',resumen:'Generar el boleto por el descuento aplicado y los gastos de cobranza.',campos:'Estado de cuenta, descuento, honorarios, IVA, comentario',reglas:['Registrar el comentario de la gestión.']},
+            {n:'5',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Descuento',resumen:'Generar los boletos con descuento y gastos de cobranza.',campos:'Estado de cuenta, descuento, honorarios, IVA, comentario',reglas:['Registrar el comentario de la gestión.']},
+            {n:'6',tipo:'Update',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Repactación',resumen:'Simular, preautorizar y autorizar la repactación de cuotas.',campos:'TVISIMU, TVASIMP, TVASIMU, comentario',reglas:['Ejecutar la simulación, preautorización y autorización en ese orden.','Registrar el comentario de la gestión.']},
+            {n:'7',tipo:'Update',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Ampliación',resumen:'Validar acuerdo, pagos y paz y salvo para generar la ampliación.',campos:'TZACONS, estado de cuenta, acuerdo, comentario',reglas:['Verificar el comentario con la descripción del acuerdo antes de ampliar.']},
+            {n:'8',tipo:'Update',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Liberación de retención manual',resumen:'Liberar la retención cuando la cuenta se encuentre al día.',campos:'SOAHOLD, estado de cuenta, comentario',reglas:['Registrar el comentario de la liberación.']},
+            {n:'9',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Creación de población automática',resumen:'Crear una población mediante aplicación, selección y carga de archivo.',campos:'Aplicación, selección, IDs, parámetros, archivo plano',reglas:['Cargar el archivo con los IDs de población.','Revisar la salida del archivo plano.']},
+            {n:'10',tipo:'Inyección',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Creación de población manual',resumen:'Crear la población mediante carga manual de IDs.',campos:'GLAEXTR, aplicación, selección, IDs',reglas:['Cargar manualmente los IDs en GLAEXTR.']},
+            {n:'11',tipo:'Update',sistema:'Banner',responsable:'Jurídico - Cobranza',actividad:'Activación de horas de clase',resumen:'Liberar las horas de clase cuando el cliente esté al día o a paz y salvo.',campos:'TZACONS, estado de cuenta, comentario',reglas:['Validar la condición financiera según el comentario registrado.']}
           ]
         }
       ];
